@@ -69,7 +69,8 @@ and `cancelado` (cancelled) from any status before `entregado`.
 
 ## API
 
-REST with JSON, documented in Swagger (`/docs`). Public routes for what
+REST with JSON, documented with OpenAPI: Scalar shows the reference at
+`/docs` and the raw document is at `/docs-json`. Public routes for what
 customers see and routes under `/admin` for the panel.
 
 | Method and route                                                           | Access                                  | HU           |

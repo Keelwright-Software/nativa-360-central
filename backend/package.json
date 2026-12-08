@@ -40,6 +40,7 @@
     "@prisma/cli-engine": "^0.3.0",
     "@prisma/orm-extension-supabase": "^8.0.0-rc.8",
     "@prisma/orm-postgres": "^8.0.0-rc.8",
+    "@scalar/nestjs-api-reference": "^1.2.47",
     "@supabase/supabase-js": "^2.115.0",
     "cache-manager": "^7.2.9",
     "cache-manager-redis-yet": "^5.1.5",

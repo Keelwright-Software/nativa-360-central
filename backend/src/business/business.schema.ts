@@ -27,7 +27,7 @@ export const businessSchema = z
 
 export type Business = z.infer<typeof businessSchema>;
 
-/** The same schema in OpenAPI 3.0 format, for the Swagger docs. */
+/** The same schema in OpenAPI 3.0 format, for the API docs at /docs. */
 export const BUSINESS_OPENAPI_SCHEMA = z.toJSONSchema(businessSchema, {
   target: "openapi-3.0",
 }) as ApiResponseSchemaHost["schema"];

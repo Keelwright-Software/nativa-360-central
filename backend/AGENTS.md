@@ -34,8 +34,11 @@ una tabla o un escenario, actualizá el documento en el mismo PR.
   (Auth admin, Storage, Realtime). Ambos clientes se arman perezosamente —
   la app arranca sin credenciales reales, y solo tiran error si algo los usa
   de verdad (ver TODO).
-- **Swagger** (`@nestjs/swagger`) — documentación de la API en `/docs`.
-- **Zod** (`zod` + `nestjs-zod`) — validación de DTOs.
+- **Scalar** (`@scalar/nestjs-api-reference`) — documentación de la API en
+  `/docs`. `@nestjs/swagger` arma el documento OpenAPI, que también se sirve
+  como JSON en `/docs-json`.
+- **Zod** (`zod`) — esquemas de entrada y salida (ver "Validación" abajo).
+  `nestjs-zod` todavía no soporta NestJS 12, por eso se usa `zod` directo.
 - **Cache** (`@nestjs/cache-manager`) — usa Redis si `REDIS_URL` está seteada,
   si no cae a memoria.
 - **ESLint** (typescript-eslint strict + `eslint-plugin-security`) +
@@ -48,7 +51,7 @@ Además del scaffold (`GET /` y `GET /health`), ya existe el módulo
 
 **Idioma:** todo va en inglés: carpetas, archivos, clases, funciones,
 variables, comentarios, nombres de los tests, rutas de la API, campos del
-JSON, documentación de Swagger, modelos de Prisma, tablas y columnas. Lo único
+JSON, documentación de la API (OpenAPI), modelos de Prisma, tablas y columnas. Lo único
 en español es el texto que ve el usuario final, como el `message` de los
 errores (los frontends lo muestran tal cual, ver `docs/system-design.md`).
 Las tablas que el SRS nombra en español se pasan a inglés cuando su HU las
@@ -56,7 +59,7 @@ crea.
 
 **Validación:** los datos de entrada y salida se describen con esquemas de
 [Zod](https://zod.dev/) (`*.schema.ts`). El tipo sale con `z.infer` y la
-documentación de Swagger con `z.toJSONSchema(..., { target: "openapi-3.0" })`.
+documentación OpenAPI con `z.toJSONSchema(..., { target: "openapi-3.0" })`.
 
 ## Base de datos
 
