@@ -77,7 +77,13 @@
     "ubicacion",
     "SINPE",
     "Superalimentos",
-    "envio"
+    "envio",
+    "autoincrement",
+    "Zeledón",
+    "pooler",
+    "commitean",
+    "mapbox",
+    "snyk"
   ],
   "ignorePaths": [
     "node_modules",
@@ -87,6 +93,8 @@
     "package-lock.json",
     "*.tsbuildinfo",
     "src/prisma/contract.d.ts",
-    "src/prisma/contract.json"
+    "src/prisma/contract.json",
+    "migrations",
+    ".snyk"
   ]
 }

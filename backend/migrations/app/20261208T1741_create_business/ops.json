@@ -1,0 +1,140 @@
+[
+  {
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.business",
+    "label": "Create table \"business\"",
+    "summary": "Creates table \"business\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "business"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"business\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"business\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"business\"",
+        "sql": "CREATE TABLE \"public\".\"business\" (\n  \"address\" text,\n  \"business_id\" SERIAL NOT NULL,\n  \"created_at\" timestamptz DEFAULT (now()) NOT NULL,\n  \"description\" text,\n  \"email\" text,\n  \"facebook_url\" text,\n  \"instagram_url\" text,\n  \"name\" text NOT NULL,\n  \"opening_hours\" text,\n  \"phone\" text,\n  \"updated_at\" timestamptz DEFAULT (now()) NOT NULL,\n  \"whatsapp\" text,\n  PRIMARY KEY (\"business_id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"business\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"business\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rowLevelSecurity.public.business",
+    "label": "Enable row-level security on \"business\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rowLevelSecurity",
+        "name": "business"
+      }
+    },
+    "precheck": [
+      {
+        "description": "check RLS is not already enabled on \"business\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND NOT (\"c\".\"relrowsecurity\"))) AS \"result\"",
+        "params": [
+          "public",
+          "business"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "enable row-level security on \"business\"",
+        "sql": "ALTER TABLE \"public\".\"business\" ENABLE ROW LEVEL SECURITY"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify row-level security is enabled on \"business\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"c\".\"relrowsecurity\")) AS \"result\"",
+        "params": [
+          "public",
+          "business"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rlsPolicy.public.business.business_public_read_16dd15e0",
+    "label": "Create RLS policy \"business_public_read_16dd15e0\" on \"business\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rlsPolicy",
+        "name": "business_public_read_16dd15e0",
+        "table": "business"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure RLS policy \"business_public_read_16dd15e0\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "business",
+          "business_public_read_16dd15e0"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create RLS policy \"business_public_read_16dd15e0\"",
+        "sql": "CREATE POLICY \"business_public_read_16dd15e0\" ON \"public\".\"business\" AS PERMISSIVE FOR SELECT TO anon USING (true)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify RLS policy \"business_public_read_16dd15e0\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "business",
+          "business_public_read_16dd15e0"
+        ]
+      }
+    ]
+  }
+]

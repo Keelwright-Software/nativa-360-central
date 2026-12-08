@@ -1,8 +1,35 @@
-// Sin modelos todavía — ver AGENTS.md TODO: conectar el proyecto Supabase
-// real y modelar el contrato según los requerimientos del proyecto.
-// Workflow: editar este archivo -> `npm run contract:emit` -> commitear
-// contract.json + contract.d.ts junto con este archivo.
+// Nativa 360 data contract (Prisma Next). Design in docs/system-design.md.
+// Workflow: edit this file -> `npm run contract:emit` -> `npm run migration:plan`
+// -> `npm run db:migrate`, then commit contract.json, contract.d.ts and migrations/.
 
 namespace public {
+  // HU-01: general business information. It is a single row: the one the
+  // landing shows and the admin panel edits (HU-32). Only `name` is required:
+  // everything else may be missing and the landing hides empty values.
+  model Business {
+    business_id   Int      @id @default(autoincrement())
+    name          String
+    description   String?
+    address       String?
+    phone         String?
+    whatsapp      String?
+    email         String?
+    // Free text, for example "Lunes a viernes: 8:00 a. m. a 6:00 p. m.".
+    opening_hours String?
+    instagram_url String?
+    facebook_url  String?
+    created_at    DateTime @default(now())
+    updated_at    DateTime @default(now())
 
+    @@map("business")
+    @@rls
+  }
+
+  // Business information is public: anyone can read it with the anon role.
+  // There are no write policies, so anon cannot change it.
+  policy_select business_public_read {
+    target = Business
+    roles  = [anon]
+    using  = "true"
+  }
 }
