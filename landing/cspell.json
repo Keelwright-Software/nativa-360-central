@@ -81,7 +81,12 @@
     "escribinos",
     "proteina",
     "propóleo",
-    "Gabarito"
+    "Gabarito",
+    "unstub",
+    "gsap",
+    "GSAP",
+    "bisglicinato",
+    "wdth"
   ],
   "ignorePaths": [
     "node_modules",

@@ -1,26 +1,269 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+  Brand colors (ui-spec): blue as the main color, white background and green
+  only as an accent, with the navy and teal of the Pérez Zeledón valley. They
+  are a proposal until there is a brand manual; change them only here and use
+  them through Tailwind classes (bg-primary, text-text...) or var(--color-...).
+*/
+@theme {
+  --color-primary: #1b4f9c;
+  --color-navy: #0b2545;
+  --color-teal: #13827a;
+  --color-teal-light: #5fb8ae;
+  --color-mist: #e6f0ef;
+  --color-accent: #3fa06a;
+  --color-background: #ffffff;
+  --color-text: #0b2545;
+  --color-text-muted: #3e5470;
+  --color-error: #a8281c;
+  --color-success: #2a7743;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-archivo);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+/* On the blue sky the green does not have enough contrast (WCAG 1.4.11). */
+.valley :focus-visible {
+  outline-color: var(--color-background);
+}
+
+/* ---------- HU-01: the valley (Valley.tsx) ---------- */
+
+.valley {
+  position: relative;
+  display: grid;
+  min-height: 100svh;
+  overflow: hidden;
+  color: var(--color-background);
+  isolation: isolate;
+}
+
+.valley__sky {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  background: linear-gradient(
+    180deg,
+    var(--color-navy) 0%,
+    var(--color-primary) 48%,
+    var(--color-teal) 100%
+  );
+}
+
+.valley__hills {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -2;
+  width: 100%;
+  height: 46%;
+}
+
+.valley__hill--back {
+  fill: var(--color-primary);
+  opacity: 0.55;
+}
+
+.valley__hill--mid {
+  fill: var(--color-teal);
+  opacity: 0.8;
+}
+
+.valley__hill--front {
+  fill: var(--color-navy);
+}
+
+.valley__scene {
+  position: absolute;
+  inset: 8% 0 18%;
+  z-index: -1;
+}
+
+.jar {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+}
+
+/* Height drives the size (the photo is portrait); width follows the aspect ratio. */
+.jar__photo {
+  width: auto;
+  height: clamp(240px, min(52svh, 55vw), 520px);
+  filter: drop-shadow(0 36px 30px color-mix(in oklab, var(--color-navy) 70%, transparent));
+}
+
+/* ---------- Capsules (SVG in Valley.tsx) ---------- */
+
+.valley__defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.capsule__tone--light {
+  stop-color: color-mix(in oklab, var(--color-teal-light) 70%, var(--color-background));
+}
+
+.capsule__tone--mid {
+  stop-color: var(--color-teal);
+}
+
+.capsule__tone--dark {
+  stop-color: color-mix(in oklab, var(--color-teal) 60%, var(--color-navy));
+}
+
+.capsule__tone--white {
+  stop-color: var(--color-background);
+}
+
+.capsule__tone--mist {
+  stop-color: var(--color-mist);
+}
+
+.capsule__tone--shadow {
+  stop-color: color-mix(in oklab, var(--color-mist) 70%, var(--color-text-muted));
+}
+
+.capsule__seam {
+  stroke: color-mix(in oklab, var(--color-navy) 35%, transparent);
+  stroke-width: 1;
+}
+
+.capsule__reflection {
+  fill: none;
+  stroke: color-mix(in oklab, var(--color-background) 35%, transparent);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.capsule {
+  position: absolute;
+  width: clamp(40px, 5vw, 76px);
+  aspect-ratio: 5 / 2;
+  filter: drop-shadow(0 10px 8px color-mix(in oklab, var(--color-navy) 55%, transparent));
+}
+
+.capsule > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Depth of field: whatever is far from or very close to the camera is blurred. */
+.capsule--far {
+  scale: 0.7;
+  opacity: 0.85;
+  filter: blur(1.5px) drop-shadow(0 6px 5px color-mix(in oklab, var(--color-navy) 45%, transparent));
+}
+
+.capsule--near {
+  z-index: 1;
+  scale: 1.6;
+  filter: blur(3px) drop-shadow(0 16px 12px color-mix(in oklab, var(--color-navy) 50%, transparent));
+}
+
+.valley__text {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 2rem;
+  width: min(100% - 2rem, 88rem);
+  margin-inline: auto;
+  padding-block: clamp(1.5rem, 5vh, 3rem);
+}
+
+.valley__name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  font-size: clamp(3.25rem, 9.5vw, 9rem);
+  font-stretch: 125%;
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+}
+
+.valley__name--long {
+  font-size: clamp(2.5rem, 6.5vw, 6.5rem);
+}
+
+.valley__name > span {
+  display: inline-block;
+}
+
+.valley__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+}
+
+.valley__description {
+  max-width: 36ch;
+  margin: 0;
+  font-size: clamp(1.05rem, 1.6vw, 1.35rem);
+  line-height: 1.45;
+}
+
+.valley__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 1.5rem;
+  border: 2px solid var(--color-background);
+  color: var(--color-background);
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+.valley__link:hover {
+  background: var(--color-background);
+  color: var(--color-navy);
+}
+
+.valley__mist {
+  position: absolute;
+  inset: auto 0 -30%;
+  height: 45%;
+  background: linear-gradient(180deg, transparent, var(--color-mist) 55%);
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+@media (max-width: 767px) {
+  .valley__name {
+    flex-direction: column;
+    align-items: flex-start;
+    font-size: clamp(3rem, 17vw, 6rem);
+  }
+
+  .valley__name > span:last-child {
+    align-self: flex-end;
+  }
+
+  .valley__scene {
+    inset: 18% 0 30%;
+  }
+
+  .jar__photo {
+    height: clamp(170px, 30svh, 300px);
+  }
 }
