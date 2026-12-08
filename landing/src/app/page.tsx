@@ -1,18 +1,18 @@
-import { obtenerNegocio } from "@/features/negocio/api";
-import { Contacto } from "@/features/negocio/components/Contacto";
-import { Valle } from "@/features/negocio/components/Valle";
+import { getBusiness } from "@/features/business/api";
+import { Contact } from "@/features/business/components/Contact";
+import { Valley } from "@/features/business/components/Valley";
 
-// ISR: se genera en el servidor y se regenera cada 5 minutos (igual que la
-// lectura de la API en obtenerNegocio). Tiene que ser un número literal.
+// ISR: rendered on the server and regenerated every 5 minutes (same as the
+// API read in getBusiness). It has to be a number literal.
 export const revalidate = 300;
 
 export default async function Home() {
-  const negocio = await obtenerNegocio();
+  const business = await getBusiness();
 
   return (
     <main className="flex-1">
-      <Valle nombre={negocio.nombre} descripcion={negocio.descripcion} />
-      <Contacto negocio={negocio} />
+      <Valley name={business.name} description={business.description} />
+      <Contact business={business} />
     </main>
   );
 }

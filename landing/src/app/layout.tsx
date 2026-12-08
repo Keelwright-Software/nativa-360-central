@@ -3,8 +3,8 @@ import { Archivo } from "next/font/google";
 import { QueryProvider } from "@/shared/components/QueryProvider";
 import "./globals.css";
 
-// Una sola familia tipográfica (ui-spec): Archivo, con su eje de ancho para
-// que "Nativa 360" se extienda como el horizonte del valle.
+// A single type family (ui-spec): Archivo, with its width axis so that
+// "Nativa 360" stretches like the valley's horizon.
 const archivo = Archivo({
   variable: "--font-archivo",
   subsets: ["latin"],
