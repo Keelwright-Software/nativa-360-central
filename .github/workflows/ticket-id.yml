@@ -35,7 +35,7 @@ jobs:
           repos="nativa-360-central nativa-360-e-com nativa-360-lading nativa-360-admin nativa-360-backend"
           total=0
           for repo in $repos; do
-            n=$(gh api "repos/Forhall-Labs/$repo/issues?state=all&per_page=100" --paginate \
+            n=$(gh api "repos/Keelwright-Software/$repo/issues?state=all&per_page=100" --paginate \
                   --jq '[.[] | select(.pull_request == null)] | length' \
                 | awk '{s+=$1} END {print s+0}')
             total=$((total + n))
@@ -56,7 +56,7 @@ jobs:
           ISSUE_URL: ${{ github.event.issue.html_url }}
         run: |
           set -euo pipefail
-          item_id=$(gh project item-add 1 --owner Forhall-Labs \
+          item_id=$(gh project item-add 1 --owner Keelwright-Software \
             --url "$ISSUE_URL" --format json --jq '.id')
           gh project item-edit \
             --project-id "PVT_kwDOEuvP-c4BipG0" \

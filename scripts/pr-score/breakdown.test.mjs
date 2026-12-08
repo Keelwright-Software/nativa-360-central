@@ -13,7 +13,7 @@ import {
   renderBreakdown,
 } from "./breakdown.mjs";
 
-const PROJECT = "forhall_nativa";
+const PROJECT = "keelwright_nativa";
 const NO_COVERAGE = {
   total: 0,
   covered: 0,

@@ -1,6 +1,6 @@
 name: CI
 
-# Este repo se actualiza desde Forhall-Labs/nativa-360-central (trunk-based:
+# Este repo se actualiza desde Keelwright-Software/nativa-360-central (trunk-based:
 # solo main). No recibe PRs ni pushes directos: el sync del central pushea a
 # main y dispara este workflow con el ambiente que diga el feature flag
 # deploy-flags.json del central — dev → servicio develop de Render, prod →
