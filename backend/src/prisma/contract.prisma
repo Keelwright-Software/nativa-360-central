@@ -2,6 +2,14 @@
 // Workflow: edit this file -> `npm run contract:emit` -> `npm run migration:plan`
 // -> `npm run db:migrate`, then commit contract.json, contract.d.ts and migrations/.
 
+// Products and categories are never deleted: they are disabled (RN-02).
+// Prisma Next only supports enums at the top level, outside namespaces.
+enum record_status {
+  @@type("pg/text@1")
+  active   = "active"
+  inactive = "inactive"
+}
+
 namespace public {
   // HU-01: general business information. It is a single row: the one the
   // landing shows and the admin panel edits (HU-32). Only `name` is required:
@@ -31,5 +39,65 @@ namespace public {
     target = Business
     roles  = [anon]
     using  = "true"
+  }
+
+  // HU-02: every product belongs to a category. HU-27 manages them.
+  model Category {
+    category_id Int           @id @default(autoincrement())
+    name        String
+    status      record_status @default(active)
+    created_at  DateTime      @default(now())
+    updated_at  DateTime      @default(now())
+
+    @@map("categories")
+    @@rls
+  }
+
+  // HU-02: the catalog. HU-08 manages products from the admin panel.
+  model Product {
+    product_id  Int           @id @default(autoincrement())
+    code        String        @unique
+    name        String
+    description String?
+    price       Decimal
+    image_url   String?
+    category_id Int
+    category    Category      @relation(fields: [category_id], references: [category_id])
+    inventory   Inventory?
+    featured    Boolean       @default(false)
+    status      record_status @default(active)
+    created_at  DateTime      @default(now())
+    updated_at  DateTime      @default(now())
+
+    @@index([name])
+    @@index([category_id])
+    @@map("products")
+    @@rls
+  }
+
+  // HU-02: stock of each product, one row per product. HU-09 records movements.
+  model Inventory {
+    product_id         Int      @id
+    product            Product  @relation(fields: [product_id], references: [product_id])
+    available_quantity Int      @default(0)
+    updated_at         DateTime @default(now())
+
+    @@map("inventories")
+    @@rls
+  }
+
+  // RN-02: the anon role only sees active products.
+  policy_select products_public_read {
+    target = Product
+    roles  = [anon]
+    using  = "status = 'active'"
+  }
+
+  // The catalog shows whether an active product is in stock, so anon reads the
+  // stock of active products only.
+  policy_select inventories_public_read {
+    target = Inventory
+    roles  = [anon]
+    using  = "EXISTS (SELECT 1 FROM public.products p WHERE p.product_id = inventories.product_id AND p.status = 'active')"
   }
 }

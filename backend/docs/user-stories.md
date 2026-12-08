@@ -150,7 +150,7 @@ Feature: Business information management API
 | Field     | Value                                                 |
 | --------- | ----------------------------------------------------- |
 | Epic      | [EP-22 — Catalog API](epics.md#ep-22)                 |
-| Endpoints | `GET /productos?page=&limit=`                         |
+| Endpoints | `GET /products?page=&limit=`                          |
 | Access    | Public                                                |
 | Rules     | RN-02                                                 |
 | Frontend  | [e-com HU-02](../../e-com/docs/user-stories.md#hu-02) |
@@ -165,21 +165,21 @@ Feature: Product catalog API
     Given there are 30 active products and 5 inactive ones
 
   Scenario: Positive – paginated list
-    When GET /productos?page=1&limit=20 is called
+    When GET /products?page=1&limit=20 is called
     Then the response is 200 with 20 active products
     And it includes the total number of products (30) and pages (2)
 
   Scenario: Negative – inactive products are not returned
-    When GET /productos is called without filters
+    When GET /products is called without filters
     Then none of the 5 inactive products is in the response
 
   Scenario: Error – the database does not respond
     Given the database is unavailable
-    When GET /productos is called
+    When GET /products is called
     Then the response is 503
 
   Scenario Outline: Validation – pagination parameters
-    When GET /productos?page=<page>&limit=<limit> is called
+    When GET /products?page=<page>&limit=<limit> is called
     Then the response is <code>
 
     Examples:
