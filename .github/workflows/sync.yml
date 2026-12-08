@@ -14,7 +14,7 @@ name: Sync y deploy
 # Correrlo a mano (Run workflow) despliega los 4 según sus flags.
 #
 # Requiere el secret SYNC_TOKEN: fine-grained PAT de un admin de la org
-# (resource owner Forhall-Labs) con acceso a los 4 repos y permisos
+# (resource owner Keelwright-Software) con acceso a los 4 repos y permisos
 # Contents, Workflows y Actions en Read and write. Tiene que ser de un admin
 # porque main de los repos individuales está protegido y solo los admins lo
 # saltan (enforce_admins está apagado).
@@ -75,12 +75,12 @@ jobs:
           previous_target=$(git show "$BEFORE:deploy-flags.json" 2>/dev/null \
             | jq -r --arg p "$DIR" '.[$p] // empty' 2>/dev/null || true)
 
-          remote="https://x-access-token:${SYNC_TOKEN}@github.com/Forhall-Labs/${REPO}.git"
+          remote="https://x-access-token:${SYNC_TOKEN}@github.com/Keelwright-Software/${REPO}.git"
           sha=$(git subtree split --prefix="$DIR" HEAD)
           remote_sha=$(git ls-remote "$remote" refs/heads/main | cut -f1)
 
           if ! git push "$remote" "$sha:refs/heads/main"; then
-            echo "::error::Push rechazado en $REPO@main. Si es non-fast-forward, alguien commiteó directo en el repo individual: traé ese cambio al central con 'git subtree pull --prefix=$DIR https://github.com/Forhall-Labs/$REPO.git main' (en un PR) y volvé a correr este workflow."
+            echo "::error::Push rechazado en $REPO@main. Si es non-fast-forward, alguien commiteó directo en el repo individual: traé ese cambio al central con 'git subtree pull --prefix=$DIR https://github.com/Keelwright-Software/$REPO.git main' (en un PR) y volvé a correr este workflow."
             exit 1
           fi
           echo "### $DIR → $REPO@main: \`$sha\`" >> "$GITHUB_STEP_SUMMARY"
@@ -89,6 +89,6 @@ jobs:
             echo "Sin cambios de código ni de flag en $DIR — no se despliega."
             exit 0
           fi
-          gh workflow run "$WORKFLOW" --repo "Forhall-Labs/$REPO" --ref main \
+          gh workflow run "$WORKFLOW" --repo "Keelwright-Software/$REPO" --ref main \
             -f target="$target" -f sha="$sha"
-          echo "Deploy a **$target** disparado: https://github.com/Forhall-Labs/$REPO/actions/workflows/$WORKFLOW" >> "$GITHUB_STEP_SUMMARY"
+          echo "Deploy a **$target** disparado: https://github.com/Keelwright-Software/$REPO/actions/workflows/$WORKFLOW" >> "$GITHUB_STEP_SUMMARY"

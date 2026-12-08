@@ -40,7 +40,7 @@ tiene: si aparece ese cambio, va en el mismo commit que tu trabajo.
 ## CI/CD
 
 Trunk-based: el código se trabaja en la carpeta de este proyecto dentro de
-[nativa-360-central](https://github.com/Forhall-Labs/nativa-360-central), donde
+[nativa-360-central](https://github.com/Keelwright-Software/nativa-360-central), donde
 cada PR contra `main` pasa por los quality gates (CI, Snyk, SonarQube Cloud y
 PR score). Al mergear, el central pushea a `main` de este repo y dispara
 `.github/workflows/ci-cd.yml`, que repite los checks y despliega a Vercel

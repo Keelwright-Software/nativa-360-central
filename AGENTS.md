@@ -6,10 +6,10 @@ son copias que se actualizan solas al mergear. Cada carpeta tiene su propio
 
 | Carpeta    | Repo individual                 | Stack           | Deploy          |
 | ---------- | ------------------------------- | --------------- | --------------- |
-| `admin/`   | Forhall-Labs/nativa-360-admin   | Next.js         | Vercel          |
-| `backend/` | Forhall-Labs/nativa-360-backend | NestJS + Prisma | Render (Docker) |
-| `e-com/`   | Forhall-Labs/nativa-360-e-com   | Next.js         | Vercel          |
-| `landing/` | Forhall-Labs/nativa-360-lading  | Next.js         | Vercel          |
+| `admin/`   | Keelwright-Software/nativa-360-admin   | Next.js         | Vercel          |
+| `backend/` | Keelwright-Software/nativa-360-backend | NestJS + Prisma | Render (Docker) |
+| `e-com/`   | Keelwright-Software/nativa-360-e-com   | Next.js         | Vercel          |
+| `landing/` | Keelwright-Software/nativa-360-lading  | Next.js         | Vercel          |
 
 ## Documentación funcional (`docs/`)
 
@@ -76,7 +76,7 @@ Hay **una sola rama de larga vida: `main`** (el trunk). No existen `dev`,
    lint-staged de cada proyecto tocado y el pre-push (`.githooks/pre-push`)
    el `npm audit` del backend si lo tocaste.
 3. PR contra `main` con la plantilla y `Closes #123` para el issue del
-   central (o `Closes Forhall-Labs/nativa-360-admin#123` si es un issue viejo
+   central (o `Closes Keelwright-Software/nativa-360-admin#123` si es un issue viejo
    de un repo individual).
 4. Tienen que pasar los checks requeridos **CI ok** y **PR score**.
 5. Squash merge → `sync.yml` publica cada carpeta en el `main` de su repo y
@@ -84,7 +84,7 @@ Hay **una sola rama de larga vida: `main`** (el trunk). No existen `dev`,
 
 ## Issues y GitHub Project
 
-El tablero es [Nativa-360-KANBAN](https://github.com/orgs/Forhall-Labs/projects/1),
+El tablero es [Nativa-360-KANBAN](https://github.com/orgs/Keelwright-Software/projects/1),
 linkeado al central y a los 4 repos individuales.
 
 - Los issues nuevos se abren **en el central**, uno por HU o bug aunque toque
@@ -166,7 +166,7 @@ Si el push se rechaza (alguien commiteó directo en un repo individual), hay
 que traer ese cambio al central en un PR:
 
 ```bash
-git subtree pull --prefix=admin https://github.com/Forhall-Labs/nativa-360-admin.git main
+git subtree pull --prefix=admin https://github.com/Keelwright-Software/nativa-360-admin.git main
 ```
 
 ## Reglas para agentes
@@ -191,10 +191,10 @@ git subtree pull --prefix=admin https://github.com/Forhall-Labs/nativa-360-admin
 
 ## Configuración (una vez, como admin)
 
-- Secret `SYNC_TOKEN`: fine-grained PAT de un admin de Forhall-Labs con
+- Secret `SYNC_TOKEN`: fine-grained PAT de un admin de Keelwright-Software con
   acceso a los 4 repos individuales y permisos **Contents**, **Workflows** y
   **Actions** en Read and write.
-- SonarQube Cloud: importar `Forhall-Labs/nativa-360-central` con Automatic
+- SonarQube Cloud: importar `Keelwright-Software/nativa-360-central` con Automatic
   Analysis y guardar su project key en la variable `SONAR_PROJECT_KEY`.
 - Snyk: secret `SNYK_TOKEN` y variable `SNYK_ENABLED=true`. Para que corra en
   los PRs de Dependabot, `SNYK_TOKEN` también va como Dependabot secret.

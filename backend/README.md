@@ -58,7 +58,7 @@ tiene que estar en `ALLOWED_ORIGINS` (por ejemplo
 ## CI/CD
 
 Trunk-based: el código se trabaja en la carpeta `backend/` de
-[nativa-360-central](https://github.com/Forhall-Labs/nativa-360-central), donde
+[nativa-360-central](https://github.com/Keelwright-Software/nativa-360-central), donde
 cada PR contra `main` pasa por los quality gates (CI, Snyk, SonarQube Cloud y
 PR score). Al mergear, el central pushea a `main` de este repo y dispara
 `.github/workflows/ci.yml`, que repite `audit`, `format:check`, `spell`,
