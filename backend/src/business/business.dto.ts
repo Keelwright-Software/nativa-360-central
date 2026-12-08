@@ -4,7 +4,7 @@ import { ApiProperty } from "@nestjs/swagger";
  * Información pública del negocio (HU-01). Los campos opcionales llegan como
  * `null` cuando no están registrados, para que la landing los oculte.
  */
-export class NegocioDto {
+export class BusinessDto {
   @ApiProperty({ example: "Nativa 360" })
   nombre!: string;
 

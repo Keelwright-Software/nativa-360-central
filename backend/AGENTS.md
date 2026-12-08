@@ -44,7 +44,13 @@ una tabla o un escenario, actualizá el documento en el mismo PR.
 - **Jest** para unit e2e tests, **Docker** multi-stage para producción.
 
 Además del scaffold (`GET /` y `GET /health`), ya existe el módulo
-`negocio` con `GET /negocio` (HU-01).
+`business` (`src/business/`) con `GET /negocio` (HU-01).
+
+**Idioma:** el código (carpetas, archivos, clases, funciones, variables y
+modelos de Prisma) va en inglés. Los comentarios, los nombres de los tests y
+los mensajes de error van en español. Las tablas, las columnas y las rutas de
+la API quedan en español, como las define el SRS en `docs/system-design.md`
+(el modelo `Business` se mapea a la tabla `negocio` con `@@map`).
 
 ## Base de datos
 

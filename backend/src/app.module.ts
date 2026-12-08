@@ -5,7 +5,7 @@ import { AppService } from "./app.service.js";
 import { AppCacheModule } from "./cache/cache.module.js";
 import { envValidationSchema } from "./config/env.validation.js";
 import { HealthModule } from "./health/health.module.js";
-import { NegocioModule } from "./negocio/negocio.module.js";
+import { BusinessModule } from "./business/business.module.js";
 import { PrismaModule } from "./prisma/prisma.module.js";
 import { SupabaseModule } from "./supabase/supabase.module.js";
 
@@ -19,7 +19,7 @@ import { SupabaseModule } from "./supabase/supabase.module.js";
     PrismaModule,
     SupabaseModule,
     HealthModule,
-    NegocioModule,
+    BusinessModule,
   ],
   controllers: [AppController],
   providers: [AppService],

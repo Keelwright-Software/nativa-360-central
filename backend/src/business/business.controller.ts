@@ -16,36 +16,36 @@ import {
   ApiTags,
 } from "@nestjs/swagger";
 import type { Response } from "express";
-import { NegocioDto } from "./negocio.dto.js";
-import { NegocioService } from "./negocio.service.js";
+import { BusinessDto } from "./business.dto.js";
+import { BusinessService } from "./business.service.js";
 
 /** Métodos que acepta /negocio. Express responde HEAD con el handler de GET. */
-export const NEGOCIO_ALLOW_HEADER = "GET, HEAD";
+export const BUSINESS_ALLOW_HEADER = "GET, HEAD";
 
 /** Segundos que se sugiere esperar antes de reintentar cuando la base no responde. */
-export const NEGOCIO_REINTENTO_SEGUNDOS = "30";
+export const BUSINESS_RETRY_AFTER_SECONDS = "30";
 
 /** HU-01: ruta pública de solo lectura. La edición va por /admin/negocio (HU-32). */
 @ApiTags("negocio")
 @Controller("negocio")
-export class NegocioController {
-  constructor(private readonly negocio: NegocioService) {}
+export class BusinessController {
+  constructor(private readonly business: BusinessService) {}
 
   /** 200 con la información; 404 si no está registrada; 503 si la base no responde. */
   @Get()
   @ApiOperation({ summary: "Información pública del negocio (HU-01)" })
-  @ApiOkResponse({ type: NegocioDto })
+  @ApiOkResponse({ type: BusinessDto })
   @ApiNotFoundResponse({ description: "La información del negocio no está registrada." })
   @ApiServiceUnavailableResponse({
     description:
       "La base de datos no responde y no hay una copia en caché. Incluye el encabezado Retry-After.",
   })
-  async obtener(@Res({ passthrough: true }) response: Response): Promise<NegocioDto> {
+  async get(@Res({ passthrough: true }) response: Response): Promise<BusinessDto> {
     try {
-      return await this.negocio.obtener();
+      return await this.business.get();
     } catch (error) {
       if (error instanceof ServiceUnavailableException) {
-        response.setHeader("Retry-After", NEGOCIO_REINTENTO_SEGUNDOS);
+        response.setHeader("Retry-After", BUSINESS_RETRY_AFTER_SECONDS);
       }
       throw error;
     }
@@ -57,8 +57,8 @@ export class NegocioController {
    */
   @All()
   @ApiExcludeEndpoint()
-  soloLectura(@Res({ passthrough: true }) response: Response): never {
-    response.setHeader("Allow", NEGOCIO_ALLOW_HEADER);
+  readOnly(@Res({ passthrough: true }) response: Response): never {
+    response.setHeader("Allow", BUSINESS_ALLOW_HEADER);
     throw new HttpException(
       {
         statusCode: HttpStatus.METHOD_NOT_ALLOWED,

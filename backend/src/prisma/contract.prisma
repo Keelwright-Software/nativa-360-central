@@ -6,7 +6,7 @@ namespace public {
   // HU-01: información general del negocio. Es una sola fila, la que la
   // landing muestra y el panel edita (HU-32). Solo `nombre` es obligatorio:
   // lo demás puede faltar y la landing oculta lo que venga vacío.
-  model Negocio {
+  model Business {
     negocio_id         Int       @id @default(autoincrement())
     nombre             String
     descripcion        String?
@@ -28,7 +28,7 @@ namespace public {
   // La información del negocio es pública: cualquiera puede leerla con el
   // rol anon. No hay políticas de escritura, así que anon no puede cambiarla.
   policy_select negocio_lectura_publica {
-    target = Negocio
+    target = Business
     roles  = [anon]
     using  = "true"
   }

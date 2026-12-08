@@ -6,16 +6,16 @@ import {
   ServiceUnavailableException,
 } from "@nestjs/common";
 import type { Cache } from "cache-manager";
-import { NegocioDto } from "./negocio.dto.js";
-import { NEGOCIO_CACHE_KEY, NEGOCIO_CACHE_TTL_MS, NegocioService } from "./negocio.service.js";
+import { BusinessDto } from "./business.dto.js";
+import { BUSINESS_CACHE_KEY, BUSINESS_CACHE_TTL_MS, BusinessService } from "./business.service.js";
 import { CACHE_MANAGER } from "@nestjs/cache-manager";
 import { Test } from "@nestjs/testing";
 import { PrismaService } from "../prisma/prisma.service.js";
 import type { Response } from "express";
-import { NegocioController } from "./negocio.controller.js";
-import { NegocioModule } from "./negocio.module.js";
+import { BusinessController } from "./business.controller.js";
+import { BusinessModule } from "./business.module.js";
 
-const NEGOCIO: NegocioDto = Object.assign(new NegocioDto(), {
+const BUSINESS: BusinessDto = Object.assign(new BusinessDto(), {
   nombre: "Nativa 360",
   descripcion: "Productos naturales y suplementos.",
   direccion: "50 m este de la Municipalidad de Pérez Zeledón",
@@ -41,7 +41,7 @@ function memoryCache(): Cache & { store: Map<string, unknown> } {
 }
 
 /** PrismaService falso: `first` decide qué devuelve la consulta. */
-function fakePrisma(first: () => Promise<NegocioDto | null>) {
+function fakePrisma(first: () => Promise<BusinessDto | null>) {
   const query = {
     // Ejecuta el criterio de orden con un campo falso, como lo haría Prisma.
     orderBy: jest.fn((order: (row: { negocio_id: { asc: () => string } }) => string) => {
@@ -51,16 +51,16 @@ function fakePrisma(first: () => Promise<NegocioDto | null>) {
     first: jest.fn(first),
   };
   const select = jest.fn().mockReturnValue(query);
-  const forAnon = jest.fn(() => Promise.resolve({ orm: { public: { Negocio: { select } } } }));
+  const forAnon = jest.fn(() => Promise.resolve({ orm: { public: { Business: { select } } } }));
   return { prisma: { forAnon } as unknown as PrismaService, forAnon, select, query };
 }
 
-describe("NegocioService (HU-01)", () => {
+describe("BusinessService (HU-01)", () => {
   it("Positivo: devuelve la información del negocio", async () => {
-    const { prisma, select, query } = fakePrisma(() => Promise.resolve(NEGOCIO));
-    const service = new NegocioService(prisma, memoryCache());
+    const { prisma, select, query } = fakePrisma(() => Promise.resolve(BUSINESS));
+    const service = new BusinessService(prisma, memoryCache());
 
-    await expect(service.obtener()).resolves.toEqual(NEGOCIO);
+    await expect(service.get()).resolves.toEqual(BUSINESS);
     // Toma siempre la primera fila registrada.
     expect(query.orderBy).toHaveBeenCalledTimes(1);
     // Solo pide los campos públicos: sin ids ni fechas de auditoría.
@@ -78,32 +78,32 @@ describe("NegocioService (HU-01)", () => {
   });
 
   it("Positivo: la segunda consulta sale de la caché sin ir a la base", async () => {
-    const { prisma, forAnon } = fakePrisma(() => Promise.resolve(NEGOCIO));
+    const { prisma, forAnon } = fakePrisma(() => Promise.resolve(BUSINESS));
     const cache = memoryCache();
-    const service = new NegocioService(prisma, cache);
+    const service = new BusinessService(prisma, cache);
 
-    await service.obtener();
-    await expect(service.obtener()).resolves.toEqual(NEGOCIO);
+    await service.get();
+    await expect(service.get()).resolves.toEqual(BUSINESS);
 
     expect(forAnon).toHaveBeenCalledTimes(1);
-    expect(cache.set).toHaveBeenCalledWith(NEGOCIO_CACHE_KEY, NEGOCIO, NEGOCIO_CACHE_TTL_MS);
+    expect(cache.set).toHaveBeenCalledWith(BUSINESS_CACHE_KEY, BUSINESS, BUSINESS_CACHE_TTL_MS);
   });
 
   it("Negativo: los campos opcionales sin datos llegan como null", async () => {
-    const { prisma } = fakePrisma(() => Promise.resolve(NEGOCIO));
-    const service = new NegocioService(prisma, memoryCache());
+    const { prisma } = fakePrisma(() => Promise.resolve(BUSINESS));
+    const service = new BusinessService(prisma, memoryCache());
 
-    const negocio = await service.obtener();
+    const business = await service.get();
 
-    expect(negocio.facebook_url).toBeNull();
-    expect(negocio.correo).toBeNull();
+    expect(business.facebook_url).toBeNull();
+    expect(business.correo).toBeNull();
   });
 
   it("Error: sin base de datos y sin caché responde 503", async () => {
     const { prisma } = fakePrisma(() => Promise.reject(new Error("connection refused")));
-    const service = new NegocioService(prisma, memoryCache());
+    const service = new BusinessService(prisma, memoryCache());
 
-    const error = await service.obtener().catch((caught: unknown) => caught);
+    const error = await service.get().catch((caught: unknown) => caught);
 
     expect(error).toBeInstanceOf(ServiceUnavailableException);
     expect((error as ServiceUnavailableException).getResponse()).toEqual({
@@ -116,24 +116,24 @@ describe("NegocioService (HU-01)", () => {
   it("Error: si la base cae pero hay una copia en caché, responde con la copia", async () => {
     const { prisma, forAnon } = fakePrisma(() => Promise.reject(new Error("connection refused")));
     const cache = memoryCache();
-    cache.store.set(NEGOCIO_CACHE_KEY, NEGOCIO);
-    const service = new NegocioService(prisma, cache);
+    cache.store.set(BUSINESS_CACHE_KEY, BUSINESS);
+    const service = new BusinessService(prisma, cache);
 
-    await expect(service.obtener()).resolves.toEqual(NEGOCIO);
+    await expect(service.get()).resolves.toEqual(BUSINESS);
     expect(forAnon).not.toHaveBeenCalled();
   });
 
   it("Responde 404 si todavía no hay información registrada", async () => {
     const { prisma } = fakePrisma(() => Promise.resolve(null));
     const cache = memoryCache();
-    const service = new NegocioService(prisma, cache);
+    const service = new BusinessService(prisma, cache);
 
-    await expect(service.obtener()).rejects.toBeInstanceOf(NotFoundException);
+    await expect(service.get()).rejects.toBeInstanceOf(NotFoundException);
     expect(cache.set).not.toHaveBeenCalled();
   });
 });
 
-const NEGOCIO_SIN_CONTACTO: NegocioDto = Object.assign(new NegocioDto(), {
+const BUSINESS_WITHOUT_CONTACT: BusinessDto = Object.assign(new BusinessDto(), {
   nombre: "Nativa 360",
   descripcion: null,
   direccion: "50 m este de la Municipalidad de Pérez Zeledón",
@@ -156,26 +156,26 @@ function fakeResponse(): Response & { headers: Record<string, string> } {
   } as unknown as Response & { headers: Record<string, string> };
 }
 
-async function controllerWith(obtener: () => Promise<NegocioDto>): Promise<NegocioController> {
-  const moduleRef = await Test.createTestingModule({ imports: [NegocioModule] })
-    .overrideProvider(NegocioService)
-    .useValue({ obtener })
+async function controllerWith(get: () => Promise<BusinessDto>): Promise<BusinessController> {
+  const moduleRef = await Test.createTestingModule({ imports: [BusinessModule] })
+    .overrideProvider(BusinessService)
+    .useValue({ get })
     .overrideProvider(PrismaService)
     .useValue({})
     .overrideProvider(CACHE_MANAGER)
     .useValue({})
     .compile();
-  return moduleRef.get(NegocioController);
+  return moduleRef.get(BusinessController);
 }
 
-describe("NegocioController (HU-01)", () => {
+describe("BusinessController (HU-01)", () => {
   it("GET /negocio delega en el servicio y devuelve su resultado (200)", async () => {
-    const obtener = jest.fn(() => Promise.resolve(NEGOCIO_SIN_CONTACTO));
-    const controller = await controllerWith(obtener);
+    const get = jest.fn(() => Promise.resolve(BUSINESS_WITHOUT_CONTACT));
+    const controller = await controllerWith(get);
     const response = fakeResponse();
 
-    await expect(controller.obtener(response)).resolves.toEqual(NEGOCIO_SIN_CONTACTO);
-    expect(obtener).toHaveBeenCalledTimes(1);
+    await expect(controller.get(response)).resolves.toEqual(BUSINESS_WITHOUT_CONTACT);
+    expect(get).toHaveBeenCalledTimes(1);
     expect(response.headers).toEqual({});
   });
 
@@ -185,7 +185,7 @@ describe("NegocioController (HU-01)", () => {
     );
     const response = fakeResponse();
 
-    await expect(controller.obtener(response)).rejects.toBeInstanceOf(ServiceUnavailableException);
+    await expect(controller.get(response)).rejects.toBeInstanceOf(ServiceUnavailableException);
     expect(response.headers).toEqual({ "Retry-After": "30" });
   });
 
@@ -193,17 +193,17 @@ describe("NegocioController (HU-01)", () => {
     const controller = await controllerWith(() => Promise.reject(new Error("inesperado")));
     const response = fakeResponse();
 
-    await expect(controller.obtener(response)).rejects.toThrow("inesperado");
+    await expect(controller.get(response)).rejects.toThrow("inesperado");
     expect(response.headers).toEqual({});
   });
 
   it("cualquier otro método responde 405 con el encabezado Allow", async () => {
-    const controller = await controllerWith(() => Promise.resolve(NEGOCIO_SIN_CONTACTO));
+    const controller = await controllerWith(() => Promise.resolve(BUSINESS_WITHOUT_CONTACT));
     const response = fakeResponse();
 
     const error = (() => {
       try {
-        controller.soloLectura(response);
+        controller.readOnly(response);
       } catch (caught) {
         return caught;
       }

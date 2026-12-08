@@ -8,7 +8,7 @@ import type { App } from "supertest/types";
 import { AppModule } from "./../src/app.module.js";
 import { PrismaService } from "./../src/prisma/prisma.service.js";
 
-const NEGOCIO = {
+const BUSINESS = {
   nombre: "Nativa 360",
   descripcion: "Productos naturales y suplementos.",
   direccion: "50 m este de la Municipalidad de Pérez Zeledón",
@@ -21,10 +21,10 @@ const NEGOCIO = {
 };
 
 /** La base se simula: el test no necesita Supabase. */
-const first = jest.fn<() => Promise<typeof NEGOCIO | null>>();
+const first = jest.fn<() => Promise<typeof BUSINESS | null>>();
 const query = { orderBy: () => query, first };
 const prismaMock = {
-  forAnon: () => Promise.resolve({ orm: { public: { Negocio: { select: () => query } } } }),
+  forAnon: () => Promise.resolve({ orm: { public: { Business: { select: () => query } } } }),
 };
 
 describe("GET /negocio (e2e, HU-01)", () => {
@@ -49,15 +49,15 @@ describe("GET /negocio (e2e, HU-01)", () => {
   });
 
   it("Positivo: responde 200 con la información, sin autenticación", async () => {
-    first.mockResolvedValue(NEGOCIO);
+    first.mockResolvedValue(BUSINESS);
 
     const response = await request(app.getHttpServer()).get("/negocio").expect(200);
 
-    expect(response.body).toEqual(NEGOCIO);
+    expect(response.body).toEqual(BUSINESS);
   });
 
   it("Positivo: la segunda llamada sale de la caché", async () => {
-    first.mockResolvedValue(NEGOCIO);
+    first.mockResolvedValue(BUSINESS);
 
     await request(app.getHttpServer()).get("/negocio").expect(200);
     await request(app.getHttpServer()).get("/negocio").expect(200);
@@ -66,7 +66,7 @@ describe("GET /negocio (e2e, HU-01)", () => {
   });
 
   it("Negativo: facebook_url llega como null cuando no está registrado", async () => {
-    first.mockResolvedValue(NEGOCIO);
+    first.mockResolvedValue(BUSINESS);
 
     const response = await request(app.getHttpServer()).get("/negocio").expect(200);
 
@@ -99,7 +99,7 @@ describe("GET /negocio (e2e, HU-01)", () => {
   });
 
   it("HEAD /negocio responde 200 sin cuerpo", async () => {
-    first.mockResolvedValue(NEGOCIO);
+    first.mockResolvedValue(BUSINESS);
 
     const response = await request(app.getHttpServer()).head("/negocio").expect(200);
 

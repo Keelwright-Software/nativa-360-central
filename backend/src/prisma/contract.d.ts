@@ -240,7 +240,7 @@ type DefaultLiteralValue<CodecId extends string, Encoded> = CodecId extends keyo
 
 export type FieldOutputTypes = {
   readonly public: {
-    readonly Negocio: {
+    readonly Business: {
       readonly negocio_id: CodecTypes['pg/int4@1']['output'];
       readonly nombre: CodecTypes['pg/text@1']['output'];
       readonly descripcion: CodecTypes['pg/text@1']['output'] | null;
@@ -258,7 +258,7 @@ export type FieldOutputTypes = {
 };
 export type FieldInputTypes = {
   readonly public: {
-    readonly Negocio: {
+    readonly Business: {
       readonly negocio_id: CodecTypes['pg/int4@1']['input'];
       readonly nombre: CodecTypes['pg/text@1']['input'];
       readonly descripcion: CodecTypes['pg/text@1']['input'] | null;
@@ -413,13 +413,13 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
-    readonly negocio: { readonly namespace: 'public' & NamespaceId; readonly model: 'Negocio' };
+    readonly negocio: { readonly namespace: 'public' & NamespaceId; readonly model: 'Business' };
   };
   readonly domain: {
     readonly namespaces: {
       readonly public: {
         readonly models: {
-          readonly Negocio: {
+          readonly Business: {
             readonly fields: {
               readonly negocio_id: {
                 readonly nullable: false;
