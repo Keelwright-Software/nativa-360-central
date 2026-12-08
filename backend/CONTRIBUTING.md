@@ -1,14 +1,14 @@
 # Flujo de trabajo
 
 Este proyecto vive en la carpeta `backend/` de
-[nativa-360-central](https://github.com/Forhall-Labs/nativa-360-central), que
+[nativa-360-central](https://github.com/Keelwright-Software/nativa-360-central), que
 usa **trunk-based development**: una sola rama, `main`. Ahí se abren los PRs y
 corren los quality gates. Este repo es una copia que se actualiza sola al
 mergear; **no se abren PRs ni se pushea acá**. El flujo completo está en el
-[`AGENTS.md` del central](https://github.com/Forhall-Labs/nativa-360-central/blob/main/AGENTS.md).
+[`AGENTS.md` del central](https://github.com/Keelwright-Software/nativa-360-central/blob/main/AGENTS.md).
 
 1. En el central, rama corta desde `main` (`feat/…`, `fix/…`, `chore/…`) y
-   linkeada al issue con `Closes Forhall-Labs/nativa-360-backend#<número>` en
+   linkeada al issue con `Closes Keelwright-Software/nativa-360-backend#<número>` en
    el PR.
 2. Al commitear, el hook de pre-commit del central (`.githooks/pre-commit`)
    corre el lint-staged de este proyecto (Prettier, ESLint y cspell sobre lo

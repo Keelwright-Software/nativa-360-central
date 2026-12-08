@@ -6,10 +6,10 @@ actualizan solos cuando se mergea un PR.
 
 | Carpeta    | Repo individual                                                          |
 | ---------- | ------------------------------------------------------------------------ |
-| `admin/`   | [nativa-360-admin](https://github.com/Forhall-Labs/nativa-360-admin)     |
-| `backend/` | [nativa-360-backend](https://github.com/Forhall-Labs/nativa-360-backend) |
-| `e-com/`   | [nativa-360-e-com](https://github.com/Forhall-Labs/nativa-360-e-com)     |
-| `landing/` | [nativa-360-lading](https://github.com/Forhall-Labs/nativa-360-lading)   |
+| `admin/`   | [nativa-360-admin](https://github.com/Keelwright-Software/nativa-360-admin)     |
+| `backend/` | [nativa-360-backend](https://github.com/Keelwright-Software/nativa-360-backend) |
+| `e-com/`   | [nativa-360-e-com](https://github.com/Keelwright-Software/nativa-360-e-com)     |
+| `landing/` | [nativa-360-lading](https://github.com/Keelwright-Software/nativa-360-lading)   |
 
 Cada carpeta tiene el historial completo de su repo (importado con
 `git subtree`), su propio `package.json`, `README.md`, `CONTRIBUTING.md` y
@@ -40,7 +40,7 @@ configuración) está en [`AGENTS.md`](AGENTS.md); la fórmula del PR score en
 ### 1. Clonar y activar los hooks
 
 ```bash
-git clone -c core.autocrlf=input https://github.com/Forhall-Labs/nativa-360-central.git
+git clone -c core.autocrlf=input https://github.com/Keelwright-Software/nativa-360-central.git
 cd nativa-360-central
 git config core.hooksPath .githooks   # pre-commit y pre-push por proyecto
 ```

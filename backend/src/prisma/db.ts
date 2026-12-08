@@ -17,7 +17,13 @@ export function createDb(): ReturnType<typeof supabase<Contract>> {
       "Prisma/Supabase no están configurados todavía — falta DATABASE_URL y/o SUPABASE_URL. Ver AGENTS.md.",
     );
   }
-  const jwksUrl = process.env.SUPABASE_JWKS_URL ?? `${supabaseUrl}/auth/v1/.well-known/jwks.json`;
+  // .env.example leaves it empty on purpose: empty also counts as "not
+  // configured" and is derived from SUPABASE_URL (with `??` it stayed "" and failed).
+  const configuredJwksUrl = process.env.SUPABASE_JWKS_URL?.trim() ?? "";
+  const jwksUrl =
+    configuredJwksUrl.length > 0
+      ? configuredJwksUrl
+      : `${supabaseUrl}/auth/v1/.well-known/jwks.json`;
 
   return supabase<Contract>({
     contractJson,

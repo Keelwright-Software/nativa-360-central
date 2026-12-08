@@ -50,7 +50,7 @@ Every error response uses the standard error format described in
 | Field     | Value                                                     |
 | --------- | --------------------------------------------------------- |
 | Epic      | [EP-21 — Business information API](epics.md#ep-21)        |
-| Endpoints | `GET /negocio`                                            |
+| Endpoints | `GET /business`                                           |
 | Access    | Public                                                    |
 | Frontend  | [landing HU-01](../../landing/docs/user-stories.md#hu-01) |
 
@@ -62,27 +62,32 @@ Feature: Business information API
 
   Scenario: Positive – get the business information
     Given the store has its name, description, address, phone, WhatsApp, hours and social media registered
-    When GET /negocio is called without authentication
+    When GET /business is called without authentication
     Then the response is 200 with that data
 
   Scenario: Positive – the response is cached
-    Given GET /negocio was called a moment ago
+    Given GET /business was called a moment ago
     When it is called again
     Then the response comes from the cache without querying the database
 
   Scenario: Negative – optional fields come as null
     Given the store has no Facebook link
-    When GET /negocio is called
+    When GET /business is called
     Then facebook_url is null in the response
+
+  Scenario: Negative – the business information is not registered yet
+    Given the business table has no row
+    When GET /business is called
+    Then the response is 404 with the message "La información del negocio todavía no está registrada."
 
   Scenario: Error – the database does not respond
     Given the database is unavailable and nothing is cached
-    When GET /negocio is called
-    Then the response is 503
+    When GET /business is called
+    Then the response is 503 with a Retry-After header
 
   Scenario: Validation – only GET is public
-    When PUT /negocio is called
-    Then the response is 404 or 405
+    When PUT, POST, PATCH or DELETE /business is called
+    Then the response is 405 with the header "Allow: GET, HEAD"
 ```
 
 <a id="hu-32"></a>
@@ -92,7 +97,7 @@ Feature: Business information API
 | Field     | Value                                                 |
 | --------- | ----------------------------------------------------- |
 | Epic      | [EP-21 — Business information API](epics.md#ep-21)    |
-| Endpoints | `PUT /admin/negocio`                                  |
+| Endpoints | `PUT /admin/business`                                 |
 | Access    | Administrator                                         |
 | Frontend  | [admin HU-32](../../admin/docs/user-stories.md#hu-32) |
 
@@ -104,34 +109,34 @@ Feature: Business information management API
 
   Scenario: Positive – update the information
     Given the administrator is authenticated
-    When they call PUT /admin/negocio with new opening hours
+    When they call PUT /admin/business with new opening hours
     Then the response is 200
-    And the GET /negocio cache is invalidated
-    And modificado_por and fecha_modificacion are stored
+    And the GET /business cache is invalidated
+    And updated_by and updated_at are stored
 
   Scenario: Negative – an employee cannot edit it
     Given an employee is authenticated
-    When they call PUT /admin/negocio
+    When they call PUT /admin/business
     Then the response is 403
 
   Scenario: Negative – no session
-    When PUT /admin/negocio is called without a token
+    When PUT /admin/business is called without a token
     Then the response is 401
 
   Scenario: Error – the database does not respond
     Given the database is unavailable
-    When the administrator calls PUT /admin/negocio
+    When the administrator calls PUT /admin/business
     Then the response is 503
 
   Scenario Outline: Validation – business data
     Given the administrator is authenticated
-    When they call PUT /admin/negocio with <field> set to "<value>"
+    When they call PUT /admin/business with <field> set to "<value>"
     Then the response is <code>
 
     Examples:
       | field         | value     | code |
-      | telefono      | 27711234  | 200  |
-      | telefono      | abc       | 400  |
+      | phone         | 27711234  | 200  |
+      | phone         | abc       | 400  |
       | whatsapp      |           | 400  |
       | instagram_url | not-a-url | 400  |
 ```

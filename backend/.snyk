@@ -1,0 +1,12 @@
+# Snyk (https://snyk.io) policy file, patches or ignores known vulnerabilities.
+version: v1.25.1
+# ignores vulnerabilities until expiry date; change duration by modifying expiry date
+ignore:
+  SNYK-JS-PGPROTOCOL-23400642:
+    - '*':
+        reason: >-
+          Sin version corregida al 2026-12-03. No explotable aqui: los
+          parametros de conexion salen fijos de DATABASE_URL. Revisar al vencer.
+        expires: 2027-01-03T00:00:00.000Z
+        created: 2026-12-04T02:16:38.009Z
+patch: {}

@@ -34,8 +34,11 @@ una tabla o un escenario, actualizá el documento en el mismo PR.
   (Auth admin, Storage, Realtime). Ambos clientes se arman perezosamente —
   la app arranca sin credenciales reales, y solo tiran error si algo los usa
   de verdad (ver TODO).
-- **Swagger** (`@nestjs/swagger`) — documentación de la API en `/docs`.
-- **Zod** (`zod` + `nestjs-zod`) — validación de DTOs.
+- **Scalar** (`@scalar/nestjs-api-reference`) — documentación de la API en
+  `/docs`. `@nestjs/swagger` arma el documento OpenAPI, que también se sirve
+  como JSON en `/docs-json`.
+- **Zod** (`zod`) — esquemas de entrada y salida (ver "Validación" abajo).
+  `nestjs-zod` todavía no soporta NestJS 12, por eso se usa `zod` directo.
 - **Cache** (`@nestjs/cache-manager`) — usa Redis si `REDIS_URL` está seteada,
   si no cae a memoria.
 - **ESLint** (typescript-eslint strict + `eslint-plugin-security`) +
@@ -43,19 +46,46 @@ una tabla o un escenario, actualizá el documento en el mismo PR.
   `npm audit` (pre-push).
 - **Jest** para unit e2e tests, **Docker** multi-stage para producción.
 
-Hoy el único código real es el scaffold: `GET /` (hello world) y
-`GET /health` (`{status:"ok"}`).
+Además del scaffold (`GET /` y `GET /health`), ya existe el módulo
+`business` (`src/business/`) con `GET /business` (HU-01).
+
+**Idioma:** todo va en inglés: carpetas, archivos, clases, funciones,
+variables, comentarios, nombres de los tests, rutas de la API, campos del
+JSON, documentación de la API (OpenAPI), modelos de Prisma, tablas y columnas. Lo único
+en español es el texto que ve el usuario final, como el `message` de los
+errores (los frontends lo muestran tal cual, ver `docs/system-design.md`).
+Las tablas que el SRS nombra en español se pasan a inglés cuando su HU las
+crea.
+
+**Validación:** los datos de entrada y salida se describen con esquemas de
+[Zod](https://zod.dev/) (`*.schema.ts`). El tipo sale con `z.infer` y la
+documentación OpenAPI con `z.toJSONSchema(..., { target: "openapi-3.0" })`.
+
+## Base de datos
+
+- El proyecto de Supabase de desarrollo es `nativa-360-develop`. Cada persona
+  carga sus credenciales en `.env` (ver `.env.example`): `DATABASE_URL` es la
+  del **Session pooler** (puerto 5432), nunca la del puerto 6543.
+- Flujo para cambiar tablas: editar `src/prisma/contract.prisma` →
+  `npm run contract:emit` → `npm run migration:plan -- --name <cambio>` →
+  `npm run db:migrate`. Se commitean `contract.json`, `contract.d.ts` y la
+  carpeta `migrations/`.
+- Las tablas tienen RLS. Las rutas públicas leen con `PrismaService.forAnon()`,
+  así que cada tabla pública necesita su política `policy_select` para `anon`.
+- `npx prisma db verify` marca diferencias en los esquemas internos de
+  Supabase (`storage`, `iceberg_*`): la extensión de Prisma conoce una versión
+  anterior. No son de nuestras tablas y no bloquean las consultas.
 
 ## TODO — antes de construir features reales
 
-- [ ] Crear el proyecto real en Supabase y cargar `DATABASE_URL`,
+- [x] Crear el proyecto de Supabase de desarrollo (`nativa-360-develop`).
+- [ ] Crear el proyecto de producción y cargar `DATABASE_URL`,
       `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` en
-      `.env` (local) y en las env vars del servicio en Render.
+      las env vars de los servicios de Render (develop y producción).
       `SUPABASE_JWKS_URL` es opcional (se deriva de `SUPABASE_URL` si no se
       setea).
-- [ ] Modelar `src/prisma/contract.prisma` según los requerimientos reales
-      del proyecto y correr `npm run contract:emit` (commitear
-      `contract.json` + `contract.d.ts` junto con el cambio).
+- [ ] Modelar el resto de `src/prisma/contract.prisma` (ya está `business`):
+      cada HU agrega sus tablas con su migración.
 - [ ] Decidir si Redis es necesario ahora o si memoria alcanza por un tiempo;
       si se provisiona, setear `REDIS_URL`.
 - [ ] Crear el repo remoto en GitHub y cargar los secrets que ya esperan los

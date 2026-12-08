@@ -185,7 +185,10 @@ jobs:
         if: matrix.scan == 'container'
         run: |
           mkdir -p snyk-reports
+          # --policy-path: al escanear una imagen, Snyk no lee el .snyk de la
+          # carpeta actual; sin esto no aplica las excepciones de backend/.snyk.
           snyk container test nativa-360-backend:ci --file=backend/Dockerfile \
+            --policy-path=backend \
             --json-file-output=snyk-reports/snyk-container.json || [ $? -eq 1 ]
           jq -e '[., (.applications[]?) | .vulnerabilities[]?
                   | select(.severity == "medium" or .severity == "high" or .severity == "critical")]
