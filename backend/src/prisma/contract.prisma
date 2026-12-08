@@ -1,33 +1,33 @@
-// Contrato de datos de Nativa 360 (Prisma Next). Diseño en docs/system-design.md.
-// Workflow: editar este archivo -> `npm run contract:emit` -> `npm run migration:plan`
-// -> `npm run db:migrate`, y commitear contract.json, contract.d.ts y migrations/.
+// Nativa 360 data contract (Prisma Next). Design in docs/system-design.md.
+// Workflow: edit this file -> `npm run contract:emit` -> `npm run migration:plan`
+// -> `npm run db:migrate`, then commit contract.json, contract.d.ts and migrations/.
 
 namespace public {
-  // HU-01: información general del negocio. Es una sola fila, la que la
-  // landing muestra y el panel edita (HU-32). Solo `nombre` es obligatorio:
-  // lo demás puede faltar y la landing oculta lo que venga vacío.
+  // HU-01: general business information. It is a single row: the one the
+  // landing shows and the admin panel edits (HU-32). Only `name` is required:
+  // everything else may be missing and the landing hides empty values.
   model Business {
-    negocio_id         Int       @id @default(autoincrement())
-    nombre             String
-    descripcion        String?
-    direccion          String?
-    telefono           String?
-    whatsapp           String?
-    correo             String?
-    // Texto libre, por ejemplo "Lunes a viernes de 8:00 a. m. a 6:00 p. m.".
-    horario            String?
-    instagram_url      String?
-    facebook_url       String?
-    fecha_creacion     DateTime  @default(now())
-    fecha_modificacion DateTime  @default(now())
+    business_id   Int      @id @default(autoincrement())
+    name          String
+    description   String?
+    address       String?
+    phone         String?
+    whatsapp      String?
+    email         String?
+    // Free text, for example "Lunes a viernes: 8:00 a. m. a 6:00 p. m.".
+    opening_hours String?
+    instagram_url String?
+    facebook_url  String?
+    created_at    DateTime @default(now())
+    updated_at    DateTime @default(now())
 
-    @@map("negocio")
+    @@map("business")
     @@rls
   }
 
-  // La información del negocio es pública: cualquiera puede leerla con el
-  // rol anon. No hay políticas de escritura, así que anon no puede cambiarla.
-  policy_select negocio_lectura_publica {
+  // Business information is public: anyone can read it with the anon role.
+  // There are no write policies, so anon cannot change it.
+  policy_select business_public_read {
     target = Business
     roles  = [anon]
     using  = "true"

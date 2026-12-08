@@ -1,6 +1,6 @@
 HU-15, HU-34 |||||||| Module | Responsibility | HU |
 | ------------ | -------------------------------------------------------------------- | ------------------- |
-| `negocio` | Business information (contact, location, social media, WhatsApp). | HU-01 |
+| `business` | Business information (contact, location, social media, WhatsApp). | HU-01 |
 | `productos` | Products, categories, images, featured products, search and filters. | HU-02…HU-04, HU-08 |
 | `inventario` | Stock and movements (entries, exits, adjustments) with audit trail. | HU-09 |
 | `pedidos` | Placing orders, order lines, statuses and status history. | HU-06, HU-10, HU-12 |
@@ -15,14 +15,18 @@ HU-15, HU-34 |||||||| Module | Responsibility | HU |
 
 SRS conventions (2.2.3): plural table names, `snake_case` columns, primary
 key `<entity>_id`, foreign keys named after the related entity,
-normalization up to 3NF, and audit fields (`fecha_creacion`,
-`fecha_modificacion`, `creado_por`, `modificado_por`) on tables that record
-changes. In Prisma, models can be named in singular and mapped to the plural
-table.
+normalization up to 3NF, and audit fields on tables that record changes. In
+Prisma, models can be named in singular and mapped to the plural table.
+
+Tables and columns are named in **English** (team decision on PR #129), and
+so are the audit fields: `created_at`, `updated_at`, `created_by`,
+`updated_by`. The table below still lists the SRS names in Spanish, except
+`business`: each table gets its English name when the HU that creates it is
+implemented.
 
 | Table                    | Main fields                                                                                                                                                     |
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `negocio`                | negocio_id, nombre, descripcion, direccion, telefono, whatsapp, correo, horario (free text), instagram_url, facebook_url, fecha_creacion, fecha_modificacion    |
+| `business`               | business_id, name, description, address, phone, whatsapp, email, opening_hours (free text), instagram_url, facebook_url, created_at, updated_at                 |
 | `categorias`             | categoria_id, nombre, estado                                                                                                                                    |
 | `productos`              | producto_id, codigo (unique), nombre, descripcion, precio, imagen_url, categoria_id, destacado, estado (activo/inactivo)                                        |
 | `inventarios`            | producto_id, cantidad_disponible, fecha_modificacion                                                                                                            |
@@ -42,11 +46,11 @@ table.
 | `descuentos_pedido`      | descuento_id, pedido_id, monto, motivo, usuario_id, fecha_creacion                                                                                              |
 | `zonas_envio`            | zona_envio_id, nombre, estado                                                                                                                                   |
 
-`negocio` holds a single row (the store). Only `nombre` is required; the
+`business` holds a single row (the store). Only `name` is required; the
 landing page hides the fields that come empty. Row-level security is on:
-the policy `negocio_lectura_publica` lets the `anon` role read it and nothing
-else, so the public API reads it as `anon`. `modificado_por` is added with
-HU-32, once `usuarios` exists.
+the policy `business_public_read` lets the `anon` role read it and nothing
+else, so the public API reads it as `anon`. `updated_by` is added with
+HU-32, once the users table exists.
 
 Key relationships:
 
@@ -70,8 +74,8 @@ customers see and routes under `/admin` for the panel.
 
 | Method and route                                                           | Access                                  | HU           |
 | -------------------------------------------------------------------------- | --------------------------------------- | ------------ |
-| `GET /negocio`                                                             | Public                                  | HU-01        |
-| `PUT /admin/negocio`                                                       | Administrator                           | HU-32        |
+| `GET /business`                                                            | Public                                  | HU-01        |
+| `PUT /admin/business`                                                      | Administrator                           | HU-32        |
 | `GET /productos?buscar=&categoria=&page=`                                  | Public (active only)                    | HU-02, HU-03 |
 | `GET /productos/destacados`                                                | Public                                  | HU-16        |
 | `GET /productos/:id`                                                       | Public                                  | HU-04        |
@@ -140,7 +144,7 @@ users as they are.
 - Paginated lists; indexes on `productos(nombre)`, `productos(categoria_id)`
   and `pedidos(cliente_id, estado)`.
 - Short cache for public reads (business, featured, categories); invalidated
-  when the admin panel changes them. `GET /negocio` keeps its copy for 60 s.
+  when the admin panel changes them. `GET /business` keeps its copy for 60 s.
 - Images in Supabase Storage, served optimized by the frontends.
 - `GET /health` checks the database connection once it is connected.
 

@@ -1,33 +1,34 @@
 import { describe, expect, it, jest } from "@jest/globals";
+import { CACHE_MANAGER } from "@nestjs/cache-manager";
 import {
   HttpException,
   HttpStatus,
   NotFoundException,
   ServiceUnavailableException,
 } from "@nestjs/common";
-import type { Cache } from "cache-manager";
-import { BusinessDto } from "./business.dto.js";
-import { BUSINESS_CACHE_KEY, BUSINESS_CACHE_TTL_MS, BusinessService } from "./business.service.js";
-import { CACHE_MANAGER } from "@nestjs/cache-manager";
 import { Test } from "@nestjs/testing";
-import { PrismaService } from "../prisma/prisma.service.js";
+import type { Cache } from "cache-manager";
 import type { Response } from "express";
+import { ZodError } from "zod";
+import { PrismaService } from "../prisma/prisma.service.js";
 import { BusinessController } from "./business.controller.js";
 import { BusinessModule } from "./business.module.js";
+import { BUSINESS_OPENAPI_SCHEMA, type Business } from "./business.schema.js";
+import { BUSINESS_CACHE_KEY, BUSINESS_CACHE_TTL_MS, BusinessService } from "./business.service.js";
 
-const BUSINESS: BusinessDto = Object.assign(new BusinessDto(), {
-  nombre: "Nativa 360",
-  descripcion: "Productos naturales y suplementos.",
-  direccion: "50 m este de la Municipalidad de Pérez Zeledón",
-  telefono: "2771-0000",
+const BUSINESS: Business = {
+  name: "Nativa 360",
+  description: "Productos naturales y suplementos.",
+  address: "50 m este de la Municipalidad de Pérez Zeledón",
+  phone: "2771-0000",
   whatsapp: "8888-0000",
-  correo: null,
-  horario: "Lunes a viernes de 8:00 a. m. a 6:00 p. m.",
+  email: null,
+  opening_hours: "Lunes a viernes: 8:00 a. m. a 6:00 p. m.",
   instagram_url: "https://www.instagram.com/nativa360",
   facebook_url: null,
-});
+};
 
-/** Caché en memoria con la misma interfaz que usa el servicio. */
+/** In-memory cache with the same interface the service uses. */
 function memoryCache(): Cache & { store: Map<string, unknown> } {
   const store = new Map<string, unknown>();
   return {
@@ -40,12 +41,12 @@ function memoryCache(): Cache & { store: Map<string, unknown> } {
   } as unknown as Cache & { store: Map<string, unknown> };
 }
 
-/** PrismaService falso: `first` decide qué devuelve la consulta. */
-function fakePrisma(first: () => Promise<BusinessDto | null>) {
+/** Fake PrismaService: `first` decides what the query returns. */
+function fakePrisma(first: () => Promise<unknown>) {
   const query = {
-    // Ejecuta el criterio de orden con un campo falso, como lo haría Prisma.
-    orderBy: jest.fn((order: (row: { negocio_id: { asc: () => string } }) => string) => {
-      order({ negocio_id: { asc: () => "negocio_id asc" } });
+    // Runs the order callback with a fake field, as Prisma would.
+    orderBy: jest.fn((order: (row: { business_id: { asc: () => string } }) => string) => {
+      order({ business_id: { asc: () => "business_id asc" } });
       return query;
     }),
     first: jest.fn(first),
@@ -56,54 +57,71 @@ function fakePrisma(first: () => Promise<BusinessDto | null>) {
 }
 
 describe("BusinessService (HU-01)", () => {
-  it("Positivo: devuelve la información del negocio", async () => {
+  it("Positive: returns the business information", async () => {
     const { prisma, select, query } = fakePrisma(() => Promise.resolve(BUSINESS));
     const service = new BusinessService(prisma, memoryCache());
 
-    await expect(service.get()).resolves.toEqual(BUSINESS);
-    // Toma siempre la primera fila registrada.
+    await expect(service.getBusinessDataFromCache()).resolves.toEqual(BUSINESS);
+    // Always takes the first registered row.
     expect(query.orderBy).toHaveBeenCalledTimes(1);
-    // Solo pide los campos públicos: sin ids ni fechas de auditoría.
+    // Only asks for the public fields: no ids or audit dates.
     expect(select).toHaveBeenCalledWith(
-      "nombre",
-      "descripcion",
-      "direccion",
-      "telefono",
+      "name",
+      "description",
+      "address",
+      "phone",
       "whatsapp",
-      "correo",
-      "horario",
+      "email",
+      "opening_hours",
       "instagram_url",
       "facebook_url",
     );
   });
 
-  it("Positivo: la segunda consulta sale de la caché sin ir a la base", async () => {
+  it("Positive: the second request is served from the cache without hitting the database", async () => {
     const { prisma, forAnon } = fakePrisma(() => Promise.resolve(BUSINESS));
     const cache = memoryCache();
     const service = new BusinessService(prisma, cache);
 
-    await service.get();
-    await expect(service.get()).resolves.toEqual(BUSINESS);
+    await service.getBusinessDataFromCache();
+    await expect(service.getBusinessDataFromCache()).resolves.toEqual(BUSINESS);
 
     expect(forAnon).toHaveBeenCalledTimes(1);
     expect(cache.set).toHaveBeenCalledWith(BUSINESS_CACHE_KEY, BUSINESS, BUSINESS_CACHE_TTL_MS);
   });
 
-  it("Negativo: los campos opcionales sin datos llegan como null", async () => {
+  it("Negative: optional fields without data arrive as null", async () => {
     const { prisma } = fakePrisma(() => Promise.resolve(BUSINESS));
     const service = new BusinessService(prisma, memoryCache());
 
-    const business = await service.get();
+    const business = await service.getBusinessDataFromCache();
 
     expect(business.facebook_url).toBeNull();
-    expect(business.correo).toBeNull();
+    expect(business.email).toBeNull();
   });
 
-  it("Error: sin base de datos y sin caché responde 503", async () => {
+  it("Validation: columns outside the schema never reach the response", async () => {
+    const row = { ...BUSINESS, business_id: 1, created_at: new Date() };
+    const { prisma } = fakePrisma(() => Promise.resolve(row));
+    const service = new BusinessService(prisma, memoryCache());
+
+    await expect(service.getBusinessDataFromCache()).resolves.toEqual(BUSINESS);
+  });
+
+  it("Validation: a row that breaks the schema is rejected and not cached", async () => {
+    const { prisma } = fakePrisma(() => Promise.resolve({ ...BUSINESS, name: "" }));
+    const cache = memoryCache();
+    const service = new BusinessService(prisma, cache);
+
+    await expect(service.getBusinessDataFromCache()).rejects.toBeInstanceOf(ZodError);
+    expect(cache.set).not.toHaveBeenCalled();
+  });
+
+  it("Error: without database and without cache it responds 503", async () => {
     const { prisma } = fakePrisma(() => Promise.reject(new Error("connection refused")));
     const service = new BusinessService(prisma, memoryCache());
 
-    const error = await service.get().catch((caught: unknown) => caught);
+    const error = await service.getBusinessDataFromCache().catch((caught: unknown) => caught);
 
     expect(error).toBeInstanceOf(ServiceUnavailableException);
     expect((error as ServiceUnavailableException).getResponse()).toEqual({
@@ -113,39 +131,52 @@ describe("BusinessService (HU-01)", () => {
     });
   });
 
-  it("Error: si la base cae pero hay una copia en caché, responde con la copia", async () => {
+  it("Error: if the database is down but there is a cached copy, it responds with the copy", async () => {
     const { prisma, forAnon } = fakePrisma(() => Promise.reject(new Error("connection refused")));
     const cache = memoryCache();
     cache.store.set(BUSINESS_CACHE_KEY, BUSINESS);
     const service = new BusinessService(prisma, cache);
 
-    await expect(service.get()).resolves.toEqual(BUSINESS);
+    await expect(service.getBusinessDataFromCache()).resolves.toEqual(BUSINESS);
     expect(forAnon).not.toHaveBeenCalled();
   });
 
-  it("Responde 404 si todavía no hay información registrada", async () => {
+  it("Responds 404 when no information has been registered yet", async () => {
     const { prisma } = fakePrisma(() => Promise.resolve(null));
     const cache = memoryCache();
     const service = new BusinessService(prisma, cache);
 
-    await expect(service.get()).rejects.toBeInstanceOf(NotFoundException);
+    await expect(service.getBusinessDataFromCache()).rejects.toBeInstanceOf(NotFoundException);
     expect(cache.set).not.toHaveBeenCalled();
   });
 });
 
-const BUSINESS_WITHOUT_CONTACT: BusinessDto = Object.assign(new BusinessDto(), {
-  nombre: "Nativa 360",
-  descripcion: null,
-  direccion: "50 m este de la Municipalidad de Pérez Zeledón",
-  telefono: null,
-  whatsapp: null,
-  correo: null,
-  horario: null,
-  instagram_url: null,
-  facebook_url: null,
+describe("Business schema (HU-01)", () => {
+  it("documents every public field in the OpenAPI schema, with only name required to have text", () => {
+    expect(BUSINESS_OPENAPI_SCHEMA).toMatchObject({
+      type: "object",
+      properties: {
+        name: { type: "string", minLength: 1 },
+        opening_hours: { type: "string", nullable: true },
+      },
+    });
+    expect(Object.keys(BUSINESS_OPENAPI_SCHEMA.properties ?? {})).toEqual(Object.keys(BUSINESS));
+  });
 });
 
-/** Respuesta de Express falsa: solo guarda los encabezados. */
+const BUSINESS_WITHOUT_CONTACT: Business = {
+  name: "Nativa 360",
+  description: null,
+  address: "50 m este de la Municipalidad de Pérez Zeledón",
+  phone: null,
+  whatsapp: null,
+  email: null,
+  opening_hours: null,
+  instagram_url: null,
+  facebook_url: null,
+};
+
+/** Fake Express response: it only stores the headers. */
 function fakeResponse(): Response & { headers: Record<string, string> } {
   const headers: Record<string, string> = {};
   return {
@@ -156,10 +187,12 @@ function fakeResponse(): Response & { headers: Record<string, string> } {
   } as unknown as Response & { headers: Record<string, string> };
 }
 
-async function controllerWith(get: () => Promise<BusinessDto>): Promise<BusinessController> {
+async function controllerWith(
+  getBusinessDataFromCache: () => Promise<Business>,
+): Promise<BusinessController> {
   const moduleRef = await Test.createTestingModule({ imports: [BusinessModule] })
     .overrideProvider(BusinessService)
-    .useValue({ get })
+    .useValue({ getBusinessDataFromCache })
     .overrideProvider(PrismaService)
     .useValue({})
     .overrideProvider(CACHE_MANAGER)
@@ -169,41 +202,43 @@ async function controllerWith(get: () => Promise<BusinessDto>): Promise<Business
 }
 
 describe("BusinessController (HU-01)", () => {
-  it("GET /negocio delega en el servicio y devuelve su resultado (200)", async () => {
-    const get = jest.fn(() => Promise.resolve(BUSINESS_WITHOUT_CONTACT));
-    const controller = await controllerWith(get);
+  it("GET /business delegates to the service and returns its result (200)", async () => {
+    const getBusinessData = jest.fn(() => Promise.resolve(BUSINESS_WITHOUT_CONTACT));
+    const controller = await controllerWith(getBusinessData);
     const response = fakeResponse();
 
-    await expect(controller.get(response)).resolves.toEqual(BUSINESS_WITHOUT_CONTACT);
-    expect(get).toHaveBeenCalledTimes(1);
+    await expect(controller.getBusinessData(response)).resolves.toEqual(BUSINESS_WITHOUT_CONTACT);
+    expect(getBusinessData).toHaveBeenCalledTimes(1);
     expect(response.headers).toEqual({});
   });
 
-  it("503 agrega Retry-After para que el cliente sepa cuándo reintentar", async () => {
+  it("503 adds Retry-After so the client knows when to retry", async () => {
     const controller = await controllerWith(() =>
       Promise.reject(new ServiceUnavailableException()),
     );
     const response = fakeResponse();
 
-    await expect(controller.get(response)).rejects.toBeInstanceOf(ServiceUnavailableException);
+    await expect(controller.getBusinessData(response)).rejects.toBeInstanceOf(
+      ServiceUnavailableException,
+    );
     expect(response.headers).toEqual({ "Retry-After": "30" });
   });
 
-  it("otros errores pasan sin encabezados extra", async () => {
-    const controller = await controllerWith(() => Promise.reject(new Error("inesperado")));
+  it("other errors pass through without extra headers", async () => {
+    const controller = await controllerWith(() => Promise.reject(new Error("unexpected")));
     const response = fakeResponse();
 
-    await expect(controller.get(response)).rejects.toThrow("inesperado");
+    await expect(controller.getBusinessData(response)).rejects.toThrow("unexpected");
     expect(response.headers).toEqual({});
   });
 
-  it("cualquier otro método responde 405 con el encabezado Allow", async () => {
+  it("any other method responds 405 with the Allow header", async () => {
     const controller = await controllerWith(() => Promise.resolve(BUSINESS_WITHOUT_CONTACT));
     const response = fakeResponse();
 
     const error = (() => {
       try {
-        controller.readOnly(response);
+        controller.rejectWriteMethods(response);
       } catch (caught) {
         return caught;
       }

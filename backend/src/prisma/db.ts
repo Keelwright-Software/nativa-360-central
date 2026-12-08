@@ -17,8 +17,8 @@ export function createDb(): ReturnType<typeof supabase<Contract>> {
       "Prisma/Supabase no están configurados todavía — falta DATABASE_URL y/o SUPABASE_URL. Ver AGENTS.md.",
     );
   }
-  // El .env.example la deja vacía a propósito: vacía también cuenta como "no
-  // configurada" y se deriva de SUPABASE_URL (con `??` quedaba "" y fallaba).
+  // .env.example leaves it empty on purpose: empty also counts as "not
+  // configured" and is derived from SUPABASE_URL (with `??` it stayed "" and failed).
   const configuredJwksUrl = process.env.SUPABASE_JWKS_URL?.trim() ?? "";
   const jwksUrl =
     configuredJwksUrl.length > 0

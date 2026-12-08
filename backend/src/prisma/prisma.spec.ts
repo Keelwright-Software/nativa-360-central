@@ -1,8 +1,8 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, jest } from "@jest/globals";
 
 /**
- * El runtime de Supabase se simula: se revisa con qué opciones lo llama
- * createDb y qué rol pide PrismaService. Cada rol devuelve un marcador.
+ * The Supabase runtime is mocked: the tests check which options createDb passes
+ * to it and which role PrismaService asks for. Each role returns a marker.
  */
 const client = {
   asAnon: jest.fn(() => "db-anon"),
@@ -32,7 +32,7 @@ afterEach(() => {
 });
 
 function configure(jwksUrl: string | undefined): void {
-  process.env.DATABASE_URL = "postgresql://postgres.ref:clave@pooler.example:5432/postgres";
+  process.env.DATABASE_URL = "postgresql://postgres.ref:fake@pooler.example:5432/postgres";
   process.env.SUPABASE_URL = "https://ref.supabase.example";
   if (jwksUrl === undefined) delete process.env.SUPABASE_JWKS_URL;
   else process.env.SUPABASE_JWKS_URL = jwksUrl;
@@ -41,7 +41,7 @@ function configure(jwksUrl: string | undefined): void {
 const DERIVED_JWKS = "https://ref.supabase.example/auth/v1/.well-known/jwks.json";
 
 describe("createDb", () => {
-  it("deriva el JWKS de SUPABASE_URL cuando la variable viene vacía, como en .env.example", async () => {
+  it("derives the JWKS from SUPABASE_URL when the variable is empty, as in .env.example", async () => {
     configure("");
 
     await createDb();
@@ -49,7 +49,7 @@ describe("createDb", () => {
     expect(supabaseMock).toHaveBeenCalledWith(expect.objectContaining({ jwksUrl: DERIVED_JWKS }));
   });
 
-  it("deriva el JWKS cuando la variable no existe", async () => {
+  it("derives the JWKS when the variable does not exist", async () => {
     configure(undefined);
 
     await createDb();
@@ -57,7 +57,7 @@ describe("createDb", () => {
     expect(supabaseMock).toHaveBeenCalledWith(expect.objectContaining({ jwksUrl: DERIVED_JWKS }));
   });
 
-  it("usa el JWKS configurado cuando viene uno", async () => {
+  it("uses the configured JWKS when there is one", async () => {
     configure(" https://jwks.example/keys.json ");
 
     await createDb();
@@ -67,7 +67,7 @@ describe("createDb", () => {
     );
   });
 
-  it("falla con un mensaje claro si falta DATABASE_URL", () => {
+  it("fails with a clear message when DATABASE_URL is missing", () => {
     configure(undefined);
     delete process.env.DATABASE_URL;
 
@@ -80,7 +80,7 @@ describe("PrismaService", () => {
     configure(undefined);
   });
 
-  it("forAnon usa el rol público de Supabase y arma el cliente una sola vez", async () => {
+  it("forAnon uses the Supabase public role and builds the client only once", async () => {
     const service = new PrismaService();
 
     await expect(service.forAnon()).resolves.toBe("db-anon");
@@ -91,7 +91,7 @@ describe("PrismaService", () => {
     expect(supabaseMock).toHaveBeenCalledTimes(1);
   });
 
-  it("cierra la conexión al apagar la app", async () => {
+  it("closes the connection when the app shuts down", async () => {
     const service = new PrismaService();
     await service.forAnon();
 

@@ -29,8 +29,8 @@ export class PrismaService {
   }
 
   /**
-   * Rol público (anon) de Supabase, para las rutas sin sesión: solo ve lo que
-   * las políticas RLS le permiten leer.
+   * Supabase public (anon) role, for routes without a session: it only sees
+   * what the RLS policies let it read.
    */
   async forAnon(): Promise<RoleBoundDb<Contract>> {
     const client = await this.getClient();

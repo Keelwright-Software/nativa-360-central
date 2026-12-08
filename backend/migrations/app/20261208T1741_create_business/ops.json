@@ -17,122 +17,122 @@
     "postcheck": []
   },
   {
-    "id": "table.negocio",
-    "label": "Create table \"negocio\"",
-    "summary": "Creates table \"negocio\"",
+    "id": "table.business",
+    "label": "Create table \"business\"",
+    "summary": "Creates table \"business\"",
     "operationClass": "additive",
     "target": {
       "id": "postgres",
       "details": {
         "schema": "public",
         "objectType": "table",
-        "name": "negocio"
+        "name": "business"
       }
     },
     "precheck": [
       {
-        "description": "ensure table \"negocio\" does not exist",
+        "description": "ensure table \"business\" does not exist",
         "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
         "params": [
-          "\"public\".\"negocio\""
+          "\"public\".\"business\""
         ]
       }
     ],
     "execute": [
       {
-        "description": "create table \"negocio\"",
-        "sql": "CREATE TABLE \"public\".\"negocio\" (\n  \"correo\" text,\n  \"descripcion\" text,\n  \"direccion\" text,\n  \"facebook_url\" text,\n  \"fecha_creacion\" timestamptz DEFAULT (now()) NOT NULL,\n  \"fecha_modificacion\" timestamptz DEFAULT (now()) NOT NULL,\n  \"horario\" text,\n  \"instagram_url\" text,\n  \"negocio_id\" SERIAL NOT NULL,\n  \"nombre\" text NOT NULL,\n  \"telefono\" text,\n  \"whatsapp\" text,\n  PRIMARY KEY (\"negocio_id\")\n)",
+        "description": "create table \"business\"",
+        "sql": "CREATE TABLE \"public\".\"business\" (\n  \"address\" text,\n  \"business_id\" SERIAL NOT NULL,\n  \"created_at\" timestamptz DEFAULT (now()) NOT NULL,\n  \"description\" text,\n  \"email\" text,\n  \"facebook_url\" text,\n  \"instagram_url\" text,\n  \"name\" text NOT NULL,\n  \"opening_hours\" text,\n  \"phone\" text,\n  \"updated_at\" timestamptz DEFAULT (now()) NOT NULL,\n  \"whatsapp\" text,\n  PRIMARY KEY (\"business_id\")\n)",
         "params": []
       }
     ],
     "postcheck": [
       {
-        "description": "verify table \"negocio\" exists",
+        "description": "verify table \"business\" exists",
         "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
         "params": [
-          "\"public\".\"negocio\""
+          "\"public\".\"business\""
         ]
       }
     ]
   },
   {
-    "id": "rowLevelSecurity.public.negocio",
-    "label": "Enable row-level security on \"negocio\"",
+    "id": "rowLevelSecurity.public.business",
+    "label": "Enable row-level security on \"business\"",
     "operationClass": "additive",
     "target": {
       "id": "postgres",
       "details": {
         "schema": "public",
         "objectType": "rowLevelSecurity",
-        "name": "negocio"
+        "name": "business"
       }
     },
     "precheck": [
       {
-        "description": "check RLS is not already enabled on \"negocio\"",
+        "description": "check RLS is not already enabled on \"business\"",
         "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND NOT (\"c\".\"relrowsecurity\"))) AS \"result\"",
         "params": [
           "public",
-          "negocio"
+          "business"
         ]
       }
     ],
     "execute": [
       {
-        "description": "enable row-level security on \"negocio\"",
-        "sql": "ALTER TABLE \"public\".\"negocio\" ENABLE ROW LEVEL SECURITY"
+        "description": "enable row-level security on \"business\"",
+        "sql": "ALTER TABLE \"public\".\"business\" ENABLE ROW LEVEL SECURITY"
       }
     ],
     "postcheck": [
       {
-        "description": "verify row-level security is enabled on \"negocio\"",
+        "description": "verify row-level security is enabled on \"business\"",
         "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"c\".\"relrowsecurity\")) AS \"result\"",
         "params": [
           "public",
-          "negocio"
+          "business"
         ]
       }
     ]
   },
   {
-    "id": "rlsPolicy.public.negocio.negocio_lectura_publica_16dd15e0",
-    "label": "Create RLS policy \"negocio_lectura_publica_16dd15e0\" on \"negocio\"",
+    "id": "rlsPolicy.public.business.business_public_read_16dd15e0",
+    "label": "Create RLS policy \"business_public_read_16dd15e0\" on \"business\"",
     "operationClass": "additive",
     "target": {
       "id": "postgres",
       "details": {
         "schema": "public",
         "objectType": "rlsPolicy",
-        "name": "negocio_lectura_publica_16dd15e0",
-        "table": "negocio"
+        "name": "business_public_read_16dd15e0",
+        "table": "business"
       }
     },
     "precheck": [
       {
-        "description": "ensure RLS policy \"negocio_lectura_publica_16dd15e0\" does not exist",
+        "description": "ensure RLS policy \"business_public_read_16dd15e0\" does not exist",
         "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3)) AS \"result\"",
         "params": [
           "public",
-          "negocio",
-          "negocio_lectura_publica_16dd15e0"
+          "business",
+          "business_public_read_16dd15e0"
         ]
       }
     ],
     "execute": [
       {
-        "description": "create RLS policy \"negocio_lectura_publica_16dd15e0\"",
-        "sql": "CREATE POLICY \"negocio_lectura_publica_16dd15e0\" ON \"public\".\"negocio\" AS PERMISSIVE FOR SELECT TO anon USING (true)",
+        "description": "create RLS policy \"business_public_read_16dd15e0\"",
+        "sql": "CREATE POLICY \"business_public_read_16dd15e0\" ON \"public\".\"business\" AS PERMISSIVE FOR SELECT TO anon USING (true)",
         "params": []
       }
     ],
     "postcheck": [
       {
-        "description": "verify RLS policy \"negocio_lectura_publica_16dd15e0\" exists",
+        "description": "verify RLS policy \"business_public_read_16dd15e0\" exists",
         "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3)) AS \"result\"",
         "params": [
           "public",
-          "negocio",
-          "negocio_lectura_publica_16dd15e0"
+          "business",
+          "business_public_read_16dd15e0"
         ]
       }
     ]

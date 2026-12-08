@@ -9,25 +9,25 @@ import { AppModule } from "./../src/app.module.js";
 import { PrismaService } from "./../src/prisma/prisma.service.js";
 
 const BUSINESS = {
-  nombre: "Nativa 360",
-  descripcion: "Productos naturales y suplementos.",
-  direccion: "50 m este de la Municipalidad de Pérez Zeledón",
-  telefono: "2771-0000",
+  name: "Nativa 360",
+  description: "Productos naturales y suplementos.",
+  address: "50 m este de la Municipalidad de Pérez Zeledón",
+  phone: "2771-0000",
   whatsapp: "8888-0000",
-  correo: null,
-  horario: "Lunes a viernes de 8:00 a. m. a 6:00 p. m.",
+  email: null,
+  opening_hours: "Lunes a viernes: 8:00 a. m. a 6:00 p. m.",
   instagram_url: "https://www.instagram.com/nativa360",
   facebook_url: null,
 };
 
-/** La base se simula: el test no necesita Supabase. */
+/** The database is mocked: the test does not need Supabase. */
 const first = jest.fn<() => Promise<typeof BUSINESS | null>>();
 const query = { orderBy: () => query, first };
 const prismaMock = {
   forAnon: () => Promise.resolve({ orm: { public: { Business: { select: () => query } } } }),
 };
 
-describe("GET /negocio (e2e, HU-01)", () => {
+describe("GET /business (e2e, HU-01)", () => {
   let app: INestApplication<App>;
 
   beforeEach(async () => {
@@ -48,35 +48,35 @@ describe("GET /negocio (e2e, HU-01)", () => {
     await app.close();
   });
 
-  it("Positivo: responde 200 con la información, sin autenticación", async () => {
+  it("Positive: responds 200 with the information, without authentication", async () => {
     first.mockResolvedValue(BUSINESS);
 
-    const response = await request(app.getHttpServer()).get("/negocio").expect(200);
+    const response = await request(app.getHttpServer()).get("/business").expect(200);
 
     expect(response.body).toEqual(BUSINESS);
   });
 
-  it("Positivo: la segunda llamada sale de la caché", async () => {
+  it("Positive: the second call is served from the cache", async () => {
     first.mockResolvedValue(BUSINESS);
 
-    await request(app.getHttpServer()).get("/negocio").expect(200);
-    await request(app.getHttpServer()).get("/negocio").expect(200);
+    await request(app.getHttpServer()).get("/business").expect(200);
+    await request(app.getHttpServer()).get("/business").expect(200);
 
     expect(first).toHaveBeenCalledTimes(1);
   });
 
-  it("Negativo: facebook_url llega como null cuando no está registrado", async () => {
+  it("Negative: facebook_url arrives as null when it is not registered", async () => {
     first.mockResolvedValue(BUSINESS);
 
-    const response = await request(app.getHttpServer()).get("/negocio").expect(200);
+    const response = await request(app.getHttpServer()).get("/business").expect(200);
 
     expect(response.body).toHaveProperty("facebook_url", null);
   });
 
-  it("Error: responde 503 si la base no responde y no hay caché", async () => {
+  it("Error: responds 503 when the database does not respond and there is no cache", async () => {
     first.mockRejectedValue(new Error("connection refused"));
 
-    const response = await request(app.getHttpServer()).get("/negocio").expect(503);
+    const response = await request(app.getHttpServer()).get("/business").expect(503);
 
     expect(response.headers["retry-after"]).toBe("30");
     expect(response.body).toEqual({
@@ -86,10 +86,10 @@ describe("GET /negocio (e2e, HU-01)", () => {
     });
   });
 
-  it("Responde 404 si la información todavía no está registrada", async () => {
+  it("Responds 404 when the information has not been registered yet", async () => {
     first.mockResolvedValue(null);
 
-    const response = await request(app.getHttpServer()).get("/negocio").expect(404);
+    const response = await request(app.getHttpServer()).get("/business").expect(404);
 
     expect(response.body).toEqual({
       statusCode: 404,
@@ -98,20 +98,20 @@ describe("GET /negocio (e2e, HU-01)", () => {
     });
   });
 
-  it("HEAD /negocio responde 200 sin cuerpo", async () => {
+  it("HEAD /business responds 200 without a body", async () => {
     first.mockResolvedValue(BUSINESS);
 
-    const response = await request(app.getHttpServer()).head("/negocio").expect(200);
+    const response = await request(app.getHttpServer()).head("/business").expect(200);
 
     expect(response.text).toBeUndefined();
   });
 
   it.each(["put", "post", "patch", "delete"] as const)(
-    "Validación: solo se lee (%s responde 405 con Allow)",
+    "Validation: read-only (%s responds 405 with Allow)",
     async (method) => {
       const response = await request(app.getHttpServer())
-        [method]("/negocio")
-        .send({ nombre: "Otro" })
+        [method]("/business")
+        .send({ name: "Other" })
         .expect(405);
 
       expect(response.headers.allow).toBe("GET, HEAD");

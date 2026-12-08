@@ -44,13 +44,19 @@ una tabla o un escenario, actualizá el documento en el mismo PR.
 - **Jest** para unit e2e tests, **Docker** multi-stage para producción.
 
 Además del scaffold (`GET /` y `GET /health`), ya existe el módulo
-`business` (`src/business/`) con `GET /negocio` (HU-01).
+`business` (`src/business/`) con `GET /business` (HU-01).
 
-**Idioma:** el código (carpetas, archivos, clases, funciones, variables y
-modelos de Prisma) va en inglés. Los comentarios, los nombres de los tests y
-los mensajes de error van en español. Las tablas, las columnas y las rutas de
-la API quedan en español, como las define el SRS en `docs/system-design.md`
-(el modelo `Business` se mapea a la tabla `negocio` con `@@map`).
+**Idioma:** todo va en inglés: carpetas, archivos, clases, funciones,
+variables, comentarios, nombres de los tests, rutas de la API, campos del
+JSON, documentación de Swagger, modelos de Prisma, tablas y columnas. Lo único
+en español es el texto que ve el usuario final, como el `message` de los
+errores (los frontends lo muestran tal cual, ver `docs/system-design.md`).
+Las tablas que el SRS nombra en español se pasan a inglés cuando su HU las
+crea.
+
+**Validación:** los datos de entrada y salida se describen con esquemas de
+[Zod](https://zod.dev/) (`*.schema.ts`). El tipo sale con `z.infer` y la
+documentación de Swagger con `z.toJSONSchema(..., { target: "openapi-3.0" })`.
 
 ## Base de datos
 
@@ -75,7 +81,7 @@ la API quedan en español, como las define el SRS en `docs/system-design.md`
       las env vars de los servicios de Render (develop y producción).
       `SUPABASE_JWKS_URL` es opcional (se deriva de `SUPABASE_URL` si no se
       setea).
-- [ ] Modelar el resto de `src/prisma/contract.prisma` (ya está `negocio`):
+- [ ] Modelar el resto de `src/prisma/contract.prisma` (ya está `business`):
       cada HU agrega sus tablas con su migración.
 - [ ] Decidir si Redis es necesario ahora o si memoria alcanza por un tiempo;
       si se provisiona, setear `REDIS_URL`.

@@ -4,7 +4,7 @@
   "target": "postgres",
   "profileHash": "3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2",
   "roots": {
-    "negocio": {
+    "business": {
       "model": "Business",
       "namespace": "public"
     }
@@ -15,21 +15,35 @@
         "models": {
           "Business": {
             "fields": {
-              "correo": {
+              "address": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
-              "descripcion": {
+              "business_id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "created_at": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "description": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
-              "direccion": {
+              "email": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
@@ -43,27 +57,6 @@
                   "kind": "scalar"
                 }
               },
-              "fecha_creacion": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz-temporal@1",
-                  "kind": "scalar"
-                }
-              },
-              "fecha_modificacion": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz-temporal@1",
-                  "kind": "scalar"
-                }
-              },
-              "horario": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
               "instagram_url": {
                 "nullable": true,
                 "type": {
@@ -71,24 +64,31 @@
                   "kind": "scalar"
                 }
               },
-              "negocio_id": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "nombre": {
+              "name": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
-              "telefono": {
+              "opening_hours": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "phone": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updated_at": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -103,45 +103,45 @@
             "relations": {},
             "storage": {
               "fields": {
-                "correo": {
-                  "column": "correo"
+                "address": {
+                  "column": "address"
                 },
-                "descripcion": {
-                  "column": "descripcion"
+                "business_id": {
+                  "column": "business_id"
                 },
-                "direccion": {
-                  "column": "direccion"
+                "created_at": {
+                  "column": "created_at"
+                },
+                "description": {
+                  "column": "description"
+                },
+                "email": {
+                  "column": "email"
                 },
                 "facebook_url": {
                   "column": "facebook_url"
                 },
-                "fecha_creacion": {
-                  "column": "fecha_creacion"
-                },
-                "fecha_modificacion": {
-                  "column": "fecha_modificacion"
-                },
-                "horario": {
-                  "column": "horario"
-                },
                 "instagram_url": {
                   "column": "instagram_url"
                 },
-                "negocio_id": {
-                  "column": "negocio_id"
+                "name": {
+                  "column": "name"
                 },
-                "nombre": {
-                  "column": "nombre"
+                "opening_hours": {
+                  "column": "opening_hours"
                 },
-                "telefono": {
-                  "column": "telefono"
+                "phone": {
+                  "column": "phone"
+                },
+                "updated_at": {
+                  "column": "updated_at"
                 },
                 "whatsapp": {
                   "column": "whatsapp"
                 }
               },
               "namespaceId": "public",
-              "table": "negocio"
+              "table": "business"
             }
           }
         }
@@ -153,41 +153,59 @@
       "public": {
         "entries": {
           "policy": {
-            "negocio_lectura_publica": {
+            "business_public_read": {
               "kind": "policy",
-              "name": "negocio_lectura_publica_16dd15e0",
+              "name": "business_public_read_16dd15e0",
               "namespaceId": "public",
               "operation": "select",
               "permissive": true,
-              "prefix": "negocio_lectura_publica",
+              "prefix": "business_public_read",
               "roles": [
                 "anon"
               ],
-              "tableName": "negocio",
+              "tableName": "business",
               "using": "true"
             }
           },
           "rls": {
-            "negocio": {
+            "business": {
               "kind": "rls",
               "namespaceId": "public",
-              "tableName": "negocio"
+              "tableName": "business"
             }
           },
           "table": {
-            "negocio": {
+            "business": {
               "columns": {
-                "correo": {
+                "address": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
                   "nullable": true
                 },
-                "descripcion": {
+                "business_id": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "description": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
                   "nullable": true
                 },
-                "direccion": {
+                "email": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
                   "nullable": true
@@ -197,52 +215,34 @@
                   "nativeType": "text",
                   "nullable": true
                 },
-                "fecha_creacion": {
-                  "codecId": "pg/timestamptz-temporal@1",
-                  "default": {
-                    "expression": "now()",
-                    "kind": "function"
-                  },
-                  "nativeType": "timestamptz",
-                  "nullable": false
-                },
-                "fecha_modificacion": {
-                  "codecId": "pg/timestamptz-temporal@1",
-                  "default": {
-                    "expression": "now()",
-                    "kind": "function"
-                  },
-                  "nativeType": "timestamptz",
-                  "nullable": false
-                },
-                "horario": {
-                  "codecId": "pg/text@1",
-                  "nativeType": "text",
-                  "nullable": true
-                },
                 "instagram_url": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
                   "nullable": true
                 },
-                "negocio_id": {
-                  "codecId": "pg/int4@1",
-                  "default": {
-                    "expression": "autoincrement()",
-                    "kind": "function"
-                  },
-                  "nativeType": "int4",
-                  "nullable": false
-                },
-                "nombre": {
+                "name": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
                   "nullable": false
                 },
-                "telefono": {
+                "opening_hours": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
                   "nullable": true
+                },
+                "phone": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
                 },
                 "whatsapp": {
                   "codecId": "pg/text@1",
@@ -254,7 +254,7 @@
               "indexes": [],
               "primaryKey": {
                 "columns": [
-                  "negocio_id"
+                  "business_id"
                 ]
               },
               "uniques": []
@@ -265,7 +265,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "77eb4fd7dcd261193412b27457511f5b0654b11b8b86cba37c93772d959b417b"
+    "storageHash": "973c20d2a6894cae576401cd5c128f992e866131c18d3ae258c345cc9e712908"
   },
   "capabilities": {
     "postgres": {
