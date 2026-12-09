@@ -1,33 +1,104 @@
 @import "tailwindcss";
 
 /*
-  Brand colors (ui-spec and docs/prototype): blue as the main color, white
-  background and green only as an accent. Change them only here and use them
-  through Tailwind classes (bg-primary, text-text-muted...).
+  Design tokens of the online store (docs/ui-spec.md → "Design tokens"), taken
+  from docs/prototype/styles.css. Change them only here and use them through
+  Tailwind classes (bg-primary, text-display, px-gutter...). Never hard-code a
+  color, font or size in a component.
 */
 @theme {
+  /* Colors: blue as the main color, white background, green only as an accent. */
   --color-primary: #0d3f9e;
   --color-primary-deep: #08296b;
+  --color-background: #ffffff;
   --color-mist: #eff3fa;
   --color-line: #cfd9ea;
-  --color-background: #ffffff;
   --color-text: #0e1b33;
   --color-text-muted: #4d5b73;
+  --color-leaf: #e0eed8;
   --color-success: #2a7743;
   --color-error: #a8281c;
+  --color-warning: #875a08;
+  --color-info: #07608f;
+
+  /*
+    Fonts from Fontshare (loaded in layout.tsx): Cabinet Grotesk for headings
+    and Switzer for text. Neither has the colón sign (₡), which falls back to
+    the system font.
+  */
+  --font-display: "Cabinet Grotesk", system-ui, sans-serif;
+  --font-sans: "Switzer", system-ui, sans-serif;
+
+  /* Type scale. */
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.45;
+  --text-brand: 1.6rem;
+  --text-brand--line-height: 1;
+  --text-brand--letter-spacing: -0.03em;
+  --text-display: clamp(2.6rem, 7vw, 5.25rem);
+  --text-display--line-height: 0.95;
+  --text-display--letter-spacing: -0.035em;
+  --text-title: clamp(2rem, 4.6vw, 3.5rem);
+  --text-title--line-height: 1;
+  --text-title--letter-spacing: -0.03em;
+  --text-card: clamp(1.15rem, 1.6vw, 1.3rem);
+  --text-card--line-height: 1.1;
+  --text-card--letter-spacing: -0.01em;
+
+  /* Layout: side margin of every page, page width and header height (phone and wider). */
+  --spacing-gutter: clamp(1rem, 4.4vw, 4rem);
+  --spacing-header: 4.75rem;
+  --spacing-header-phone: 3.5rem;
+  --container-page: 89.5rem;
+
+  /* Motion. */
+  --animate-wait: wait 1s ease-in-out infinite alternate;
+
+  @keyframes wait {
+    to {
+      background-color: var(--color-line);
+    }
+  }
 }
 
-@theme inline {
-  --font-sans: var(--font-gabarito);
+@layer base {
+  html {
+    overflow-x: clip;
+  }
+
+  body {
+    background: var(--color-background);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    overflow-wrap: break-word;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-success);
+    outline-offset: 2px;
+  }
+
+  /* On the blue bands the green outline does not stand out: white instead. */
+  .on-primary :focus-visible {
+    outline-color: var(--color-background);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
 }
 
-body {
-  background: var(--color-background);
-  color: var(--color-text);
-  font-family: var(--font-sans), system-ui, sans-serif;
-}
-
-:focus-visible {
-  outline: 3px solid var(--color-success);
-  outline-offset: 3px;
+/* Centered page column with the side margins of the prototype. */
+@utility page {
+  width: 100%;
+  max-width: calc(var(--container-page) + 2 * var(--spacing-gutter));
+  margin-inline: auto;
+  padding-inline: var(--spacing-gutter);
 }

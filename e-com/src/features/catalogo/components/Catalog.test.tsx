@@ -59,6 +59,44 @@ describe("Catalog (HU-02)", () => {
     expect(within(cards[0]!).getByText("Agotado")).toBeInTheDocument();
     expect(within(cards[1]!).getByText("Disponible")).toBeInTheDocument();
     expect(screen.getByText("30 productos")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Todos los productos" }),
+    ).toBeInTheDocument();
+  });
+
+  it("Loading: shows card-shaped placeholders while the products arrive", () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => new Promise(() => {})),
+    );
+    renderCatalog(1);
+
+    expect(screen.getByLabelText("Cargando productos")).toHaveAttribute("aria-busy", "true");
+    expect(screen.queryByRole("article")).not.toBeInTheDocument();
+    // The count is not known yet.
+    expect(screen.queryByText(/^\d+ productos?$/)).not.toBeInTheDocument();
+  });
+
+  it("shows only one page with no page numbers when everything fits in it", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() =>
+        Promise.resolve(
+          Response.json({
+            items: ACTIVE.slice(0, 1),
+            page: 1,
+            limit: 20,
+            total: 1,
+            total_pages: 1,
+          }),
+        ),
+      ),
+    );
+    renderCatalog(1);
+
+    expect(await screen.findAllByRole("article")).toHaveLength(1);
+    expect(screen.getByText("1 producto")).toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "Páginas" })).not.toBeInTheDocument();
   });
 
   it("Positive: page 2 shows the remaining 10 products", async () => {
@@ -98,6 +136,7 @@ describe("Catalog (HU-02)", () => {
         { timeout: 4000 },
       ),
     ).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent("No pudimos cargar los productos");
 
     // When the connection comes back, Reintentar loads the catalog.
     stubApi();

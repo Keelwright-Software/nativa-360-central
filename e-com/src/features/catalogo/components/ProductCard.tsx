@@ -11,7 +11,7 @@ export function ProductCard({ product }: { product: CatalogProduct }) {
   const showImage = product.image_url !== null && !imageFailed;
 
   return (
-    <article className="grid content-start gap-2">
+    <article className="grid content-start gap-1.5">
       <div className="bg-mist relative mb-2 aspect-square overflow-hidden">
         {showImage ? (
           <Image
@@ -24,19 +24,20 @@ export function ProductCard({ product }: { product: CatalogProduct }) {
             onError={() => setImageFailed(true)}
           />
         ) : (
-          // ui-spec: without an image (or if it fails) a generic image with the name of the store.
+          // ui-spec: without an image (or if it fails) a generic image with the name of the store,
+          // light so a page without photos does not turn into a wall of blue.
           <span
             aria-hidden="true"
-            className="bg-primary text-background grid h-full w-full place-items-center text-2xl font-bold tracking-tight"
+            className={`text-primary font-display grid h-full w-full place-items-center text-2xl font-extrabold tracking-tight ${
+              product.in_stock ? "" : "opacity-50"
+            }`}
           >
             Nativa 360
           </span>
         )}
       </div>
-      <h2 className="text-primary text-xl leading-tight font-semibold tracking-tight">
-        {product.name}
-      </h2>
-      <p className="text-xl font-semibold tabular-nums">{formatPrice(product.price)}</p>
+      <h2 className="font-display text-card text-primary font-bold">{product.name}</h2>
+      <p className="text-card font-semibold tabular-nums">{formatPrice(product.price)}</p>
       <p className={`font-medium ${product.in_stock ? "text-success" : "text-error"}`}>
         {product.in_stock ? "Disponible" : "Agotado"}
       </p>

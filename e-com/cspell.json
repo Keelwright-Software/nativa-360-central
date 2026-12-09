@@ -118,7 +118,11 @@
     "creditos",
     "Gabarito",
     "gabarito",
-    "unstub"
+    "unstub",
+    "Fontshare",
+    "fontshare",
+    "Switzer",
+    "switzer"
   ],
   "ignorePaths": [
     "node_modules",

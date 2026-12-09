@@ -44,4 +44,15 @@ describe("ProductCard (HU-02)", () => {
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
     expect(screen.getByText("Nativa 360")).toBeInTheDocument();
   });
+
+  it("dims the image of an out-of-stock product, also the generic one", () => {
+    const { rerender } = render(<ProductCard product={{ ...PRODUCT, in_stock: false }} />);
+    expect(screen.getByRole("img")).toHaveClass("opacity-50");
+
+    rerender(<ProductCard product={{ ...PRODUCT, image_url: null, in_stock: false }} />);
+    expect(screen.getByText("Nativa 360")).toHaveClass("opacity-50");
+
+    rerender(<ProductCard product={{ ...PRODUCT, image_url: null, in_stock: true }} />);
+    expect(screen.getByText("Nativa 360")).not.toHaveClass("opacity-50");
+  });
 });

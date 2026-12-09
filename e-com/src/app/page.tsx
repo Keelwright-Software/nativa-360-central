@@ -14,10 +14,7 @@ export default async function CatalogPage({ searchParams }: PageProps<"/">) {
   await queryClient.prefetchQuery(catalogQueryOptions(page));
 
   return (
-    <main className="mx-auto w-full max-w-7xl flex-1 px-5 pt-12 pb-28 sm:px-8">
-      <h1 className="text-primary mb-2 text-5xl font-semibold tracking-tight sm:text-6xl">
-        Productos
-      </h1>
+    <main id="contenido" tabIndex={-1} className="flex-1 pb-20 focus:outline-none sm:pb-30">
       <HydrationBoundary state={dehydrate(queryClient)}>
         <Catalog page={page} />
       </HydrationBoundary>
