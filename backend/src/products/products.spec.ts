@@ -161,7 +161,7 @@ describe("ProductsController (HU-02)", () => {
     const list = jest.spyOn(service, "listActiveProducts");
     const controller = new ProductsController(service);
 
-    await controller.listProducts({}, fakeResponse().response);
+    await controller.listProducts(undefined, undefined, fakeResponse().response);
 
     expect(list).toHaveBeenCalledWith({ page: 1, limit: DEFAULT_PAGE_SIZE });
   });
@@ -176,16 +176,15 @@ describe("ProductsController (HU-02)", () => {
     const { prisma, forAnon } = fakePrisma();
     const controller = new ProductsController(new ProductsService(prisma));
 
-    const call = controller.listProducts({ page, limit }, fakeResponse().response);
+    const call = controller.listProducts(page, limit, fakeResponse().response);
 
     await expect(call).rejects.toBeInstanceOf(BadRequestException);
-    const body = await call.catch((error: unknown) =>
-      error instanceof BadRequestException ? error.getResponse() : error,
-    );
-    expect(body).toMatchObject({
-      statusCode: 400,
-      error: "VALIDATION_ERROR",
-      fields: { [field]: expect.any(String) },
+    await expect(call).rejects.toMatchObject({
+      response: {
+        statusCode: 400,
+        error: "VALIDATION_ERROR",
+        fields: { [field]: expect.any(String) },
+      },
     });
     expect(forAnon).not.toHaveBeenCalled();
   });
@@ -195,7 +194,7 @@ describe("ProductsController (HU-02)", () => {
     const controller = new ProductsController(new ProductsService(prisma));
     const { response, setHeader } = fakeResponse();
 
-    await expect(controller.listProducts({}, response)).rejects.toBeInstanceOf(
+    await expect(controller.listProducts(undefined, undefined, response)).rejects.toBeInstanceOf(
       ServiceUnavailableException,
     );
     expect(setHeader).toHaveBeenCalledWith("Retry-After", PRODUCTS_RETRY_AFTER_SECONDS);

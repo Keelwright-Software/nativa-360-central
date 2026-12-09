@@ -7,15 +7,10 @@ import {
   Res,
   ServiceUnavailableException,
 } from "@nestjs/common";
-import {
-  ApiExcludeEndpoint,
-  ApiNotFoundResponse,
-  ApiOkResponse,
-  ApiOperation,
-  ApiServiceUnavailableResponse,
-  ApiTags,
-} from "@nestjs/swagger";
+import { ApiExcludeEndpoint, ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
 import type { Response } from "express";
+import { API_VERSION } from "../common/api-version.js";
+import { ApiErrorResponse, RETRY_AFTER_HEADER } from "../common/error-response.schema.js";
 import { BUSINESS_OPENAPI_SCHEMA, type Business } from "./business.schema.js";
 import { BusinessService } from "./business.service.js";
 
@@ -27,19 +22,33 @@ export const BUSINESS_RETRY_AFTER_SECONDS = "30";
 
 /** HU-01: public, read-only route. Editing goes through /admin/business (HU-32). */
 @ApiTags("business")
-@Controller("business")
+@Controller({ path: "business", version: API_VERSION })
 export class BusinessController {
   constructor(private readonly business: BusinessService) {}
 
   /** 200 with the information; 404 if it is not registered; 503 if the database does not respond. */
   @Get()
-  @ApiOperation({ summary: "Public business information (HU-01)" })
-  @ApiOkResponse({ description: "Public business information.", schema: BUSINESS_OPENAPI_SCHEMA })
-  @ApiNotFoundResponse({ description: "Business information has not been registered yet." })
-  @ApiServiceUnavailableResponse({
+  @ApiOperation({
+    summary: "Public business information (HU-01)",
     description:
-      "The database does not respond and there is no cached copy. Includes the Retry-After header.",
+      "Public, no session needed. Fields that are not registered arrive as `null`, so the landing hides them. The answer is cached for 60 seconds.",
   })
+  @ApiOkResponse({ description: "Public business information.", schema: BUSINESS_OPENAPI_SCHEMA })
+  @ApiErrorResponse(404, "Business information has not been registered yet.", {
+    statusCode: 404,
+    error: "NOT_FOUND",
+    message: "La información del negocio todavía no está registrada.",
+  })
+  @ApiErrorResponse(
+    503,
+    "The database does not respond and there is no cached copy.",
+    {
+      statusCode: 503,
+      error: "SERVICE_UNAVAILABLE",
+      message: "La información del negocio no está disponible en este momento.",
+    },
+    RETRY_AFTER_HEADER,
+  )
   async getBusinessData(@Res({ passthrough: true }) response: Response): Promise<Business> {
     try {
       return await this.business.getBusinessDataFromCache();

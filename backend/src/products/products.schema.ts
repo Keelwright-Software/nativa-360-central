@@ -33,8 +33,7 @@ export type ProductListQuery = z.infer<typeof productListQuerySchema>;
 export const catalogProductSchema = z.object({
   product_id: z.number().int().meta({ example: 12 }),
   name: z.string().min(1).meta({ example: "Aceite de coco" }),
-  // Postgres `numeric` arrives as a decimal string; the API answers a number.
-  price: z.coerce.number().meta({ example: 5500 }),
+  price: z.number().meta({ example: 5500 }),
   image_url: z.string().nullable().meta({ example: "https://example.com/aceite-de-coco.jpg" }),
   // false shows the "Agotado" label in the store.
   in_stock: z.boolean().meta({ example: true }),

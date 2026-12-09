@@ -1,18 +1,45 @@
 import { Injectable, Logger, ServiceUnavailableException } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service.js";
-import {
-  catalogProductSchema,
-  type ProductListQuery,
-  type ProductPage,
-} from "./products.schema.js";
+import type { CatalogProduct, ProductListQuery, ProductPage } from "./products.schema.js";
 
-/** Row as the catalog query returns it, before shaping it for the response. */
-interface CatalogRow {
-  product_id: unknown;
-  name: unknown;
-  price: unknown;
-  image_url: unknown;
-  inventory: { available_quantity: number } | null;
+/** Prisma client bound to the anon role: what public routes read with. */
+type AnonDb = Awaited<ReturnType<PrismaService["forAnon"]>>;
+
+/**
+ * HU-02 catalog query. Its row type comes from the Prisma contract, so the
+ * columns, `price` (decimal string) and the inventory relation are typed.
+ */
+function queryCatalogPage(db: AnonDb, page: number, limit: number) {
+  // RN-02 is also filtered here, so it holds even without the RLS policy.
+  const activeProducts = db.orm.public.Product.where((product) => product.status.eq("active"));
+  return Promise.all([
+    activeProducts.aggregate((aggregate) => ({ total: aggregate.count() })),
+    activeProducts
+      .select("product_id", "name", "price", "image_url")
+      .include("inventory", (inventory) => inventory.select("available_quantity"))
+      .orderBy([(product) => product.name.asc(), (product) => product.product_id.asc()])
+      .offset((page - 1) * limit)
+      .limit(limit)
+      .all(),
+  ]);
+}
+
+/** One row of the catalog query, before shaping it for the response. */
+type CatalogRow = Awaited<ReturnType<typeof queryCatalogPage>>[1][number];
+
+/**
+ * The response is the card, not the table: only these fields reach the client.
+ * Postgres `numeric` arrives as a decimal string; the API answers a number.
+ */
+function toCatalogProduct(row: CatalogRow): CatalogProduct {
+  return {
+    product_id: row.product_id,
+    name: row.name,
+    price: Number(row.price),
+    image_url: row.image_url,
+    // A product without an inventory row has no stock.
+    in_stock: (row.inventory?.available_quantity ?? 0) > 0,
+  };
 }
 
 @Injectable()
@@ -29,17 +56,7 @@ export class ProductsService {
     const { total, rows } = await this.fetchPageFromDatabase(page, limit);
 
     return {
-      // The response contract is the Zod schema, not the table.
-      items: rows.map((row) =>
-        catalogProductSchema.parse({
-          product_id: row.product_id,
-          name: row.name,
-          price: row.price,
-          image_url: row.image_url,
-          // A product without an inventory row has no stock.
-          in_stock: (row.inventory?.available_quantity ?? 0) > 0,
-        }),
-      ),
+      items: rows.map(toCatalogProduct),
       page,
       limit,
       total,
@@ -54,19 +71,7 @@ export class ProductsService {
     try {
       // anon role: RLS only lets it read active products and their stock.
       const db = await this.prisma.forAnon();
-      // RN-02 is also filtered here, so it holds even without the RLS policy.
-      const activeProducts = db.orm.public.Product.where((product) => product.status.eq("active"));
-
-      const [{ total }, rows] = await Promise.all([
-        activeProducts.aggregate((aggregate) => ({ total: aggregate.count() })),
-        activeProducts
-          .select("product_id", "name", "price", "image_url")
-          .include("inventory", (inventory) => inventory.select("available_quantity"))
-          .orderBy([(product) => product.name.asc(), (product) => product.product_id.asc()])
-          .offset((page - 1) * limit)
-          .limit(limit)
-          .all(),
-      ]);
+      const [{ total }, rows] = await queryCatalogPage(db, page, limit);
       return { total, rows };
     } catch (error) {
       this.logger.error(

@@ -76,8 +76,19 @@ and `cancelado` (cancelled) from any status before `entregado`.
 ## API
 
 REST with JSON, documented with OpenAPI: Scalar shows the reference at
-`/docs` and the raw document is at `/docs-json`. Public routes for what
-customers see and routes under `/admin` for the panel.
+`/docs` (with the store's colors) and the raw document is at `/docs-json`.
+Public routes for what customers see and routes under `/admin` for the panel.
+
+**Versioning.** The version goes in the URI: every route in the table below
+is served under `/v1` (`GET /v1/business`, `GET /v1/products`). It is set
+once in `src/common/api-version.ts` and enabled in `src/app.setup.ts`. A
+change that breaks clients (removing or renaming a field or a route,
+changing a type or a status code) ships as `/v2`, and `/v1` keeps working
+until every frontend has moved. Adding an optional field or a new route is
+not breaking and stays in `/v1`. `GET /health`, `GET /`, `/docs` and
+`/docs-json` are not versioned: they describe the server, not the contract.
+Frontends keep only the host in `NEXT_PUBLIC_API_URL` and put `/v1` in their
+code.
 
 | Method and route                                                           | Access                                  | HU           |
 | -------------------------------------------------------------------------- | --------------------------------------- | ------------ |
@@ -131,7 +142,10 @@ messages (RNF-05):
 | 503  | Database or external service unavailable; sends `Retry-After`. |
 
 Messages in `message` are in Spanish, because the frontends show them to
-users as they are.
+users as they are. The format is the `ErrorResponse` schema of the OpenAPI
+document (`src/common/error-response.schema.ts`), and each route documents
+only the error codes it can really answer, with an example and the
+`Retry-After` header on its 503.
 
 ## Security (SRS 4.8)
 

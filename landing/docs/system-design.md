@@ -30,23 +30,23 @@ A single page (`/`) with sections:
 | Section               | Content                                               | Data (API)                     | Story        |
 | --------------------- | ----------------------------------------------------- | ------------------------------ | ------------ |
 | Header                | Logo, menu to the sections, "Ver tienda" button       | —                              | HU-19        |
-| Introduction          | Who they are and what they sell                       | `GET /business`                | HU-01        |
+| Introduction          | Who they are and what they sell                       | `GET /v1/business`             | HU-01        |
 | Featured products     | Cards with name, image, description and price         | `GET /productos/destacados`    | HU-16        |
 | Promotions and events | Active ones only (if confirmed for the landing page)  | `GET /promociones`, `/eventos` | HU-21        |
 | Doctor visits         | Upcoming confirmed visits                             | `GET /visitas-doctor`          | HU-20        |
-| Contact               | Phone, address, map, social media and WhatsApp button | `GET /business`                | HU-01, HU-17 |
-| Footer                | Social media and contact data                         | `GET /business`                | HU-18        |
+| Contact               | Phone, address, map, social media and WhatsApp button | `GET /v1/business`             | HU-01, HU-17 |
+| Footer                | Social media and contact data                         | `GET /v1/business`             | HU-18        |
 
 ## Rendering and data
 
 - Server-rendered with periodic revalidation (ISR), so it loads fast and is
   indexed by search engines without hitting the API on every visit. The page
   regenerates every 5 minutes (`revalidate = 300` in `app/page.tsx`), and
-  `GET /business` is read with the same value and a 5 s timeout.
+  `GET /v1/business` is read with the same value and a 5 s timeout.
 - Each section that depends on the API works on its own: if one fails, that
   section is hidden and the rest of the page stays visible.
 - The minimum contact information has a fallback value so it is never empty:
-  if `GET /business` fails, the page shows the store's name, the address from
+  if `GET /v1/business` fails, the page shows the store's name, the address from
   the SRS and the phone in `FALLBACK_PHONE` (hidden when it is not set).
   The WhatsApp fallback comes with HU-17.
 - Images use `next/image` to be served optimized.
@@ -75,7 +75,7 @@ A single page (`/`) with sections:
 
 Code is written in English: folders, files, components, functions,
 variables, comments and test names, and so are the API routes and the fields
-of its JSON (`GET /business`, `name`, `address`, `opening_hours`...). Only the
+of its JSON (`GET /v1/business`, `name`, `address`, `opening_hours`...). Only the
 text customers see stays in Spanish, including the `#contacto` anchor.
 
 ```
@@ -96,7 +96,7 @@ src/
 
 | Variable               | Purpose                                                |
 | ---------------------- | ------------------------------------------------------ |
-| `NEXT_PUBLIC_API_URL`  | API URL.                                               |
+| `NEXT_PUBLIC_API_URL`  | API host, without the version (the code adds `/v1`).   |
 | `NEXT_PUBLIC_ECOM_URL` | Online store URL ("Ver tienda" button).                |
 | `FALLBACK_PHONE`       | Phone shown if the API does not respond (server only). |
 

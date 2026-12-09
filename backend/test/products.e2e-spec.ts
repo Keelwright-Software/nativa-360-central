@@ -4,6 +4,7 @@ import { Test, type TestingModule } from "@nestjs/testing";
 import request from "supertest";
 import type { App } from "supertest/types";
 import { AppModule } from "./../src/app.module.js";
+import { configureApp } from "./../src/app.setup.js";
 import { PrismaService } from "./../src/prisma/prisma.service.js";
 import type { ProductPage } from "./../src/products/products.schema.js";
 
@@ -83,7 +84,7 @@ const prismaMock = {
     }),
 };
 
-describe("GET /products (e2e, HU-02)", () => {
+describe("GET /v1/products (e2e, HU-02)", () => {
   let app: INestApplication<App>;
 
   beforeEach(async () => {
@@ -96,6 +97,7 @@ describe("GET /products (e2e, HU-02)", () => {
       .compile();
 
     app = moduleFixture.createNestApplication();
+    configureApp(app);
     await app.init();
   });
 
@@ -105,7 +107,7 @@ describe("GET /products (e2e, HU-02)", () => {
 
   it("Positive: page 1 responds 200 with 20 active products, the total (30) and the pages (2)", async () => {
     const response = await request(app.getHttpServer())
-      .get("/products?page=1&limit=20")
+      .get("/v1/products?page=1&limit=20")
       .expect(200);
     const body = response.body as ProductPage;
 
@@ -121,8 +123,8 @@ describe("GET /products (e2e, HU-02)", () => {
   });
 
   it("Negative: none of the 5 inactive products is returned", async () => {
-    const first = await request(app.getHttpServer()).get("/products").expect(200);
-    const second = await request(app.getHttpServer()).get("/products?page=2").expect(200);
+    const first = await request(app.getHttpServer()).get("/v1/products").expect(200);
+    const second = await request(app.getHttpServer()).get("/v1/products?page=2").expect(200);
 
     const ids = [...(first.body as ProductPage).items, ...(second.body as ProductPage).items].map(
       (product) => product.product_id,
@@ -134,7 +136,7 @@ describe("GET /products (e2e, HU-02)", () => {
   it("Error: responds 503 with Retry-After when the database does not respond", async () => {
     failure.mockReturnValue(new Error("connection refused"));
 
-    const response = await request(app.getHttpServer()).get("/products").expect(503);
+    const response = await request(app.getHttpServer()).get("/v1/products").expect(503);
 
     expect(response.headers["retry-after"]).toBe("30");
     expect(response.body).toEqual({
@@ -146,7 +148,7 @@ describe("GET /products (e2e, HU-02)", () => {
 
   it("Validation: page=50&limit=20 responds 200 with an empty list", async () => {
     const response = await request(app.getHttpServer())
-      .get("/products?page=50&limit=20")
+      .get("/v1/products?page=50&limit=20")
       .expect(200);
 
     expect(response.body).toEqual({ items: [], page: 50, limit: 20, total: 30, total_pages: 2 });
@@ -158,7 +160,7 @@ describe("GET /products (e2e, HU-02)", () => {
     { page: "abc", limit: "20", field: "page" },
   ])("Validation: page=$page&limit=$limit responds 400", async ({ page, limit, field }) => {
     const response = await request(app.getHttpServer())
-      .get(`/products?page=${page}&limit=${limit}`)
+      .get(`/v1/products?page=${page}&limit=${limit}`)
       .expect(400);
 
     expect(response.body).toMatchObject({
@@ -167,5 +169,9 @@ describe("GET /products (e2e, HU-02)", () => {
       message: expect.any(String),
       fields: { [field]: expect.any(String) },
     });
+  });
+
+  it("Versioning: the route without the version does not exist", async () => {
+    await request(app.getHttpServer()).get("/products").expect(404);
   });
 });

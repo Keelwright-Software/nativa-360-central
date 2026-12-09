@@ -6,6 +6,7 @@ import type { Cache } from "cache-manager";
 import request from "supertest";
 import type { App } from "supertest/types";
 import { AppModule } from "./../src/app.module.js";
+import { configureApp } from "./../src/app.setup.js";
 import { PrismaService } from "./../src/prisma/prisma.service.js";
 
 const BUSINESS = {
@@ -27,7 +28,7 @@ const prismaMock = {
   forAnon: () => Promise.resolve({ orm: { public: { Business: { select: () => query } } } }),
 };
 
-describe("GET /business (e2e, HU-01)", () => {
+describe("GET /v1/business (e2e, HU-01)", () => {
   let app: INestApplication<App>;
 
   beforeEach(async () => {
@@ -40,6 +41,7 @@ describe("GET /business (e2e, HU-01)", () => {
       .compile();
 
     app = moduleFixture.createNestApplication();
+    configureApp(app);
     await app.init();
     await app.get<Cache>(CACHE_MANAGER).clear();
   });
@@ -51,7 +53,7 @@ describe("GET /business (e2e, HU-01)", () => {
   it("Positive: responds 200 with the information, without authentication", async () => {
     first.mockResolvedValue(BUSINESS);
 
-    const response = await request(app.getHttpServer()).get("/business").expect(200);
+    const response = await request(app.getHttpServer()).get("/v1/business").expect(200);
 
     expect(response.body).toEqual(BUSINESS);
   });
@@ -59,8 +61,8 @@ describe("GET /business (e2e, HU-01)", () => {
   it("Positive: the second call is served from the cache", async () => {
     first.mockResolvedValue(BUSINESS);
 
-    await request(app.getHttpServer()).get("/business").expect(200);
-    await request(app.getHttpServer()).get("/business").expect(200);
+    await request(app.getHttpServer()).get("/v1/business").expect(200);
+    await request(app.getHttpServer()).get("/v1/business").expect(200);
 
     expect(first).toHaveBeenCalledTimes(1);
   });
@@ -68,7 +70,7 @@ describe("GET /business (e2e, HU-01)", () => {
   it("Negative: facebook_url arrives as null when it is not registered", async () => {
     first.mockResolvedValue(BUSINESS);
 
-    const response = await request(app.getHttpServer()).get("/business").expect(200);
+    const response = await request(app.getHttpServer()).get("/v1/business").expect(200);
 
     expect(response.body).toHaveProperty("facebook_url", null);
   });
@@ -76,7 +78,7 @@ describe("GET /business (e2e, HU-01)", () => {
   it("Error: responds 503 when the database does not respond and there is no cache", async () => {
     first.mockRejectedValue(new Error("connection refused"));
 
-    const response = await request(app.getHttpServer()).get("/business").expect(503);
+    const response = await request(app.getHttpServer()).get("/v1/business").expect(503);
 
     expect(response.headers["retry-after"]).toBe("30");
     expect(response.body).toEqual({
@@ -89,7 +91,7 @@ describe("GET /business (e2e, HU-01)", () => {
   it("Responds 404 when the information has not been registered yet", async () => {
     first.mockResolvedValue(null);
 
-    const response = await request(app.getHttpServer()).get("/business").expect(404);
+    const response = await request(app.getHttpServer()).get("/v1/business").expect(404);
 
     expect(response.body).toEqual({
       statusCode: 404,
@@ -101,7 +103,7 @@ describe("GET /business (e2e, HU-01)", () => {
   it("HEAD /business responds 200 without a body", async () => {
     first.mockResolvedValue(BUSINESS);
 
-    const response = await request(app.getHttpServer()).head("/business").expect(200);
+    const response = await request(app.getHttpServer()).head("/v1/business").expect(200);
 
     expect(response.text).toBeUndefined();
   });
@@ -110,7 +112,7 @@ describe("GET /business (e2e, HU-01)", () => {
     "Validation: read-only (%s responds 405 with Allow)",
     async (method) => {
       const response = await request(app.getHttpServer())
-        [method]("/business")
+        [method]("/v1/business")
         .send({ name: "Other" })
         .expect(405);
 
