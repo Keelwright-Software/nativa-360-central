@@ -116,7 +116,9 @@
     "Boswellia",
     "Oddman",
     "creditos",
-    "Gabarito"
+    "Gabarito",
+    "gabarito",
+    "unstub"
   ],
   "ignorePaths": [
     "node_modules",
