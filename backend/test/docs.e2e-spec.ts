@@ -52,14 +52,22 @@ describe("API documentation (e2e)", () => {
   it("documents every response of GET /v1/products, with Retry-After on the 503", () => {
     const responses = document.paths["/v1/products"]?.get?.responses ?? {};
 
-    expect(Object.keys(responses).sort()).toEqual(["200", "400", "503"]);
+    expect(Object.keys(responses).sort((a, b) => a.localeCompare(b))).toEqual([
+      "200",
+      "400",
+      "503",
+    ]);
     expect(responses["503"]?.headers).toHaveProperty("Retry-After");
   });
 
   it("documents every response of GET /v1/business, with Retry-After on the 503", () => {
     const responses = document.paths["/v1/business"]?.get?.responses ?? {};
 
-    expect(Object.keys(responses).sort()).toEqual(["200", "404", "503"]);
+    expect(Object.keys(responses).sort((a, b) => a.localeCompare(b))).toEqual([
+      "200",
+      "404",
+      "503",
+    ]);
     expect(responses["503"]?.headers).toHaveProperty("Retry-After");
   });
 
