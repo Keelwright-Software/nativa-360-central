@@ -1,7 +1,7 @@
 HU-15, HU-34 |||||||| Module | Responsibility | HU |
 | ------------ | -------------------------------------------------------------------- | ------------------- |
 | `business` | Business information (contact, location, social media, WhatsApp). | HU-01 |
-| `productos` | Products, categories, images, featured products, search and filters. | HU-02…HU-04, HU-08 |
+| `products` | Products, categories, images, featured products, search and filters. | HU-02…HU-04, HU-08 |
 | `inventario` | Stock and movements (entries, exits, adjustments) with audit trail. | HU-09 |
 | `pedidos` | Placing orders, order lines, statuses and status history. | HU-06, HU-10, HU-12 |
 | `clientes` | Customer account and contact data; viewed from the admin panel. | HU-06, HU-11 |
@@ -27,9 +27,9 @@ implemented.
 | Table                    | Main fields                                                                                                                                                     |
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `business`               | business_id, name, description, address, phone, whatsapp, email, opening_hours (free text), instagram_url, facebook_url, created_at, updated_at                 |
-| `categorias`             | categoria_id, nombre, estado                                                                                                                                    |
-| `productos`              | producto_id, codigo (unique), nombre, descripcion, precio, imagen_url, categoria_id, destacado, estado (activo/inactivo)                                        |
-| `inventarios`            | producto_id, cantidad_disponible, fecha_modificacion                                                                                                            |
+| `categories`             | category_id, name, status (active/inactive), created_at, updated_at                                                                                             |
+| `products`               | product_id, code (unique), name, description, price, image_url, category_id, featured, status (active/inactive), created_at, updated_at                         |
+| `inventories`            | product_id (one row per product), available_quantity, updated_at                                                                                                |
 | `movimientos_inventario` | movimiento_id, producto_id, tipo (entrada/salida/ajuste), cantidad, motivo, usuario_id, fecha_creacion                                                          |
 | `clientes`               | cliente_id, auth_id (Supabase), nombre, correo (unique), telefono, direccion                                                                                    |
 | `pedidos`                | pedido_id, codigo, cliente_id, total_estimado, descuento, tipo_entrega, zona_envio_id, direccion_entrega, contacto_entrega, costo_envio, estado, fecha_creacion |
@@ -52,6 +52,12 @@ the policy `business_public_read` lets the `anon` role read it and nothing
 else, so the public API reads it as `anon`. `updated_by` is added with
 HU-32, once the users table exists.
 
+`categories`, `products` and `inventories` are created with HU-02. `status`
+is the `record_status` enum (`active`/`inactive`). Row-level security is on:
+`products_public_read` lets `anon` read active products only (RN-02) and
+`inventories_public_read` lets it read the stock of active products only;
+`categories` has no public policy yet (HU-03 adds it with `GET /categorias`).
+
 Key relationships:
 
 - A customer has many orders; an order has many products through
@@ -70,14 +76,25 @@ and `cancelado` (cancelled) from any status before `entregado`.
 ## API
 
 REST with JSON, documented with OpenAPI: Scalar shows the reference at
-`/docs` and the raw document is at `/docs-json`. Public routes for what
-customers see and routes under `/admin` for the panel.
+`/docs` (with the store's colors) and the raw document is at `/docs-json`.
+Public routes for what customers see and routes under `/admin` for the panel.
+
+**Versioning.** The version goes in the URI: every route in the table below
+is served under `/v1` (`GET /v1/business`, `GET /v1/products`). It is set
+once in `src/common/api-version.ts` and enabled in `src/app.setup.ts`. A
+change that breaks clients (removing or renaming a field or a route,
+changing a type or a status code) ships as `/v2`, and `/v1` keeps working
+until every frontend has moved. Adding an optional field or a new route is
+not breaking and stays in `/v1`. `GET /health`, `GET /`, `/docs` and
+`/docs-json` are not versioned: they describe the server, not the contract.
+Frontends keep only the host in `NEXT_PUBLIC_API_URL` and put `/v1` in their
+code.
 
 | Method and route                                                           | Access                                  | HU           |
 | -------------------------------------------------------------------------- | --------------------------------------- | ------------ |
 | `GET /business`                                                            | Public                                  | HU-01        |
 | `PUT /admin/business`                                                      | Administrator                           | HU-32        |
-| `GET /productos?buscar=&categoria=&page=`                                  | Public (active only)                    | HU-02, HU-03 |
+| `GET /products?page=&limit=` (HU-03 adds search and category)              | Public (active only)                    | HU-02, HU-03 |
 | `GET /productos/destacados`                                                | Public                                  | HU-16        |
 | `GET /productos/:id`                                                       | Public                                  | HU-04        |
 | `GET /categorias`                                                          | Public                                  | HU-03        |
@@ -125,7 +142,10 @@ messages (RNF-05):
 | 503  | Database or external service unavailable; sends `Retry-After`. |
 
 Messages in `message` are in Spanish, because the frontends show them to
-users as they are.
+users as they are. The format is the `ErrorResponse` schema of the OpenAPI
+document (`src/common/error-response.schema.ts`), and each route documents
+only the error codes it can really answer, with an example and the
+`Retry-After` header on its 503.
 
 ## Security (SRS 4.8)
 

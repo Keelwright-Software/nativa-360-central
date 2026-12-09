@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * Response of `GET /business` (HU-01). Fields without data arrive as `null`.
+ * Response of `GET /v1/business` (HU-01). Fields without data arrive as `null`.
  * Field names match the API and the `business` table.
  */
 export const businessSchema = z.object({

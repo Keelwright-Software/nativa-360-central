@@ -50,7 +50,7 @@ Every error response uses the standard error format described in
 | Field     | Value                                                     |
 | --------- | --------------------------------------------------------- |
 | Epic      | [EP-21 — Business information API](epics.md#ep-21)        |
-| Endpoints | `GET /business`                                           |
+| Endpoints | `GET /v1/business`                                        |
 | Access    | Public                                                    |
 | Frontend  | [landing HU-01](../../landing/docs/user-stories.md#hu-01) |
 
@@ -62,31 +62,31 @@ Feature: Business information API
 
   Scenario: Positive – get the business information
     Given the store has its name, description, address, phone, WhatsApp, hours and social media registered
-    When GET /business is called without authentication
+    When GET /v1/business is called without authentication
     Then the response is 200 with that data
 
   Scenario: Positive – the response is cached
-    Given GET /business was called a moment ago
+    Given GET /v1/business was called a moment ago
     When it is called again
     Then the response comes from the cache without querying the database
 
   Scenario: Negative – optional fields come as null
     Given the store has no Facebook link
-    When GET /business is called
+    When GET /v1/business is called
     Then facebook_url is null in the response
 
   Scenario: Negative – the business information is not registered yet
     Given the business table has no row
-    When GET /business is called
+    When GET /v1/business is called
     Then the response is 404 with the message "La información del negocio todavía no está registrada."
 
   Scenario: Error – the database does not respond
     Given the database is unavailable and nothing is cached
-    When GET /business is called
+    When GET /v1/business is called
     Then the response is 503 with a Retry-After header
 
   Scenario: Validation – only GET is public
-    When PUT, POST, PATCH or DELETE /business is called
+    When PUT, POST, PATCH or DELETE /v1/business is called
     Then the response is 405 with the header "Allow: GET, HEAD"
 ```
 
@@ -111,7 +111,7 @@ Feature: Business information management API
     Given the administrator is authenticated
     When they call PUT /admin/business with new opening hours
     Then the response is 200
-    And the GET /business cache is invalidated
+    And the GET /v1/business cache is invalidated
     And updated_by and updated_at are stored
 
   Scenario: Negative – an employee cannot edit it
@@ -150,7 +150,7 @@ Feature: Business information management API
 | Field     | Value                                                 |
 | --------- | ----------------------------------------------------- |
 | Epic      | [EP-22 — Catalog API](epics.md#ep-22)                 |
-| Endpoints | `GET /productos?page=&limit=`                         |
+| Endpoints | `GET /v1/products?page=&limit=`                       |
 | Access    | Public                                                |
 | Rules     | RN-02                                                 |
 | Frontend  | [e-com HU-02](../../e-com/docs/user-stories.md#hu-02) |
@@ -165,21 +165,21 @@ Feature: Product catalog API
     Given there are 30 active products and 5 inactive ones
 
   Scenario: Positive – paginated list
-    When GET /productos?page=1&limit=20 is called
+    When GET /v1/products?page=1&limit=20 is called
     Then the response is 200 with 20 active products
     And it includes the total number of products (30) and pages (2)
 
   Scenario: Negative – inactive products are not returned
-    When GET /productos is called without filters
+    When GET /v1/products is called without filters
     Then none of the 5 inactive products is in the response
 
   Scenario: Error – the database does not respond
     Given the database is unavailable
-    When GET /productos is called
+    When GET /v1/products is called
     Then the response is 503
 
   Scenario Outline: Validation – pagination parameters
-    When GET /productos?page=<page>&limit=<limit> is called
+    When GET /v1/products?page=<page>&limit=<limit> is called
     Then the response is <code>
 
     Examples:

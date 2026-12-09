@@ -83,7 +83,8 @@
     "pooler",
     "commitean",
     "mapbox",
-    "snyk"
+    "snyk",
+    "Gabarito"
   ],
   "ignorePaths": [
     "node_modules",

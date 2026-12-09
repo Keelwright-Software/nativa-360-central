@@ -16,6 +16,29 @@ export const BUSINESS_CACHE_KEY = "business";
 /** Business information rarely changes: one minute avoids a database read on every visit. */
 export const BUSINESS_CACHE_TTL_MS = 60_000;
 
+/** Prisma client bound to the anon role: what public routes read with. */
+type AnonDb = Awaited<ReturnType<PrismaService["forAnon"]>>;
+
+/** HU-01 query: the first registered row, with only the public fields. */
+function queryBusiness(db: AnonDb) {
+  return db.orm.public.Business.select(
+    "name",
+    "description",
+    "address",
+    "phone",
+    "whatsapp",
+    "email",
+    "opening_hours",
+    "instagram_url",
+    "facebook_url",
+  )
+    .orderBy((business) => business.business_id.asc())
+    .first();
+}
+
+/** Row as the Prisma contract types it (`null` when the table is empty). */
+type BusinessRow = NonNullable<Awaited<ReturnType<typeof queryBusiness>>>;
+
 @Injectable()
 export class BusinessService {
   private readonly logger = new Logger(BusinessService.name);
@@ -49,23 +72,11 @@ export class BusinessService {
     return business;
   }
 
-  private async fetchBusinessDataFromDatabase(): Promise<unknown> {
+  private async fetchBusinessDataFromDatabase(): Promise<BusinessRow | null> {
     try {
       // anon role: the table's RLS policy only lets it read.
       const db = await this.prisma.forAnon();
-      return await db.orm.public.Business.select(
-        "name",
-        "description",
-        "address",
-        "phone",
-        "whatsapp",
-        "email",
-        "opening_hours",
-        "instagram_url",
-        "facebook_url",
-      )
-        .orderBy((business) => business.business_id.asc())
-        .first();
+      return await queryBusiness(db);
     } catch (error) {
       this.logger.error(
         "Could not read the business information.",

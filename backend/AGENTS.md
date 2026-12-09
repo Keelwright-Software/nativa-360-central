@@ -47,7 +47,9 @@ una tabla o un escenario, actualizá el documento en el mismo PR.
 - **Jest** para unit e2e tests, **Docker** multi-stage para producción.
 
 Además del scaffold (`GET /` y `GET /health`), ya existe el módulo
-`business` (`src/business/`) con `GET /business` (HU-01).
+`business` (`src/business/`) con `GET /v1/business` (HU-01) y `products`
+(`src/products/`) con `GET /v1/products` (HU-02). Las rutas van versionadas
+en la URI (`/v1`, ver "Versioning" en `docs/system-design.md`).
 
 **Idioma:** todo va en inglés: carpetas, archivos, clases, funciones,
 variables, comentarios, nombres de los tests, rutas de la API, campos del

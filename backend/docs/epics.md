@@ -11,7 +11,7 @@ are **derived from the SRS** and must be added to the SRS backlog.
 | Epic            | Name                                 | Module             | Stories                                                |
 | --------------- | ------------------------------------ | ------------------ | ------------------------------------------------------ |
 | [EP-21](#ep-21) | Business information API             | `negocio`          | HU-01, HU-32                                           |
-| [EP-22](#ep-22) | Catalog API                          | `productos`        | HU-02, HU-03, HU-04, HU-08, HU-16, HU-22, HU-27, HU-28 |
+| [EP-22](#ep-22) | Catalog API                          | `products`         | HU-02, HU-03, HU-04, HU-08, HU-16, HU-22, HU-27, HU-28 |
 | [EP-23](#ep-23) | Inventory API                        | `inventario`       | HU-09                                                  |
 | [EP-24](#ep-24) | Orders API                           | `pedidos`          | HU-06, HU-10, HU-12, HU-23, HU-26, HU-29, HU-30, HU-31 |
 | [EP-25](#ep-25) | Customers API                        | `clientes`         | HU-11, HU-24                                           |

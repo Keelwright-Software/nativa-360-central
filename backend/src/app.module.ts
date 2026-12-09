@@ -7,6 +7,7 @@ import { envValidationSchema } from "./config/env.validation.js";
 import { HealthModule } from "./health/health.module.js";
 import { BusinessModule } from "./business/business.module.js";
 import { PrismaModule } from "./prisma/prisma.module.js";
+import { ProductsModule } from "./products/products.module.js";
 import { SupabaseModule } from "./supabase/supabase.module.js";
 
 @Module({
@@ -20,6 +21,7 @@ import { SupabaseModule } from "./supabase/supabase.module.js";
     SupabaseModule,
     HealthModule,
     BusinessModule,
+    ProductsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

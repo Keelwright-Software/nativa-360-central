@@ -32,7 +32,7 @@ afterEach(() => {
 });
 
 describe("getBusiness (HU-01)", () => {
-  it("Positive: returns the information from GET /business", async () => {
+  it("Positive: returns the information from GET /v1/business", async () => {
     respondWith(BUSINESS);
 
     await expect(getBusiness("https://api.example")).resolves.toEqual(BUSINESS);
@@ -41,7 +41,7 @@ describe("getBusiness (HU-01)", () => {
   it("Positive: requests the right route with revalidation (ISR) and a timeout", async () => {
     respondWith(BUSINESS);
 
-    await getBusiness("https://api.example/v1/");
+    await getBusiness("https://api.example/");
 
     const [url, options] = fetchMock.mock.calls[0] ?? [];
     expect(String(url)).toBe("https://api.example/v1/business");
