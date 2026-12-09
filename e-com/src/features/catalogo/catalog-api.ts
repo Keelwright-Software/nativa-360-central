@@ -27,13 +27,13 @@ const catalogPageSchema = z.object({
 export type CatalogProduct = z.infer<typeof catalogProductSchema>;
 export type CatalogPage = z.infer<typeof catalogPageSchema>;
 
-/** GET /products (HU-02 API): one page of active products. */
+/** GET /v1/products (HU-02 API): one page of active products. */
 export async function fetchCatalogPage(page: number): Promise<CatalogPage> {
-  const response = await fetch(apiUrl(`/products?page=${page}&limit=${PAGE_SIZE}`), {
+  const response = await fetch(apiUrl(`/v1/products?page=${page}&limit=${PAGE_SIZE}`), {
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
   if (!response.ok) {
-    throw new Error(`GET /products responded ${response.status}`);
+    throw new Error(`GET /v1/products responded ${response.status}`);
   }
   return catalogPageSchema.parse(await response.json());
 }

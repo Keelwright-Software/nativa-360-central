@@ -23,7 +23,7 @@ function apiPage(page: number): CatalogPage {
   };
 }
 
-/** Fake API: answers GET /products like the backend does. */
+/** Fake API: answers GET /v1/products like the backend does. */
 function stubApi(fail = false) {
   const fetchMock = vi.fn((url: string) => {
     if (fail) return Promise.reject(new TypeError("Failed to fetch"));
@@ -68,7 +68,7 @@ describe("Catalog (HU-02)", () => {
     const cards = await screen.findAllByRole("article");
     expect(cards).toHaveLength(10);
     expect(fetchMock).toHaveBeenCalledWith(
-      expect.stringContaining("/products?page=2&limit=20"),
+      expect.stringContaining("/v1/products?page=2&limit=20"),
       expect.anything(),
     );
     const pages = screen.getByRole("navigation", { name: "Páginas" });

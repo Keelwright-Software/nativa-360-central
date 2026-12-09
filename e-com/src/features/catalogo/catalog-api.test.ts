@@ -18,7 +18,7 @@ describe("fetchCatalogPage (HU-02)", () => {
 
     expect(PAGE_SIZE).toBe(20);
     expect(fetchMock).toHaveBeenCalledWith(
-      "http://api.test/products?page=2&limit=20",
+      "http://api.test/v1/products?page=2&limit=20",
       expect.objectContaining({ signal: expect.any(AbortSignal) }),
     );
   });
