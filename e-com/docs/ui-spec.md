@@ -29,7 +29,7 @@ store in all three.
 | Element    | Guideline                                                                                      |
 | ---------- | ---------------------------------------------------------------------------------------------- |
 | Colors     | **Blue** as the main color, **white** background and **green** only as a light accent.         |
-| Typography | One sans-serif family; hierarchy through size and weight.                                      |
+| Typography | Two sans-serif families: one for headings and one for text (see Design tokens).                |
 | Buttons    | Primary (filled blue) for each screen's main action; secondary (blue outline).                 |
 | Messages   | Success, error, warning and info each with their own color and icon, always with text.         |
 | Spacing    | Consistent margins and spacing (Tailwind scale).                                               |
@@ -37,6 +37,83 @@ store in all three.
 
 Colors are defined once as variables in `src/app/globals.css` and used
 through Tailwind classes. Never hard-code a color in a component.
+
+## Design tokens
+
+All tokens live in the `@theme` block of
+[`src/app/globals.css`](../src/app/globals.css), taken from
+[`prototype/styles.css`](prototype/styles.css). Components use them only
+through Tailwind classes (`bg-primary`, `font-display`, `text-title`,
+`px-gutter`…). A new value is added there once and documented here, never
+as a one-off in a component.
+
+### Colors
+
+| Token          | Value     | Use                                                            |
+| -------------- | --------- | -------------------------------------------------------------- |
+| `primary`      | `#0d3f9e` | Header, title band, headings, primary buttons, generic image.  |
+| `primary-deep` | `#08296b` | Footer and hover of primary buttons.                           |
+| `background`   | `#ffffff` | Page background and text on blue.                              |
+| `mist`         | `#eff3fa` | Image background, generic image, loading placeholders, hovers. |
+| `line`         | `#cfd9ea` | Borders and dividers; disabled buttons.                        |
+| `text`         | `#0e1b33` | Body text.                                                     |
+| `text-muted`   | `#4d5b73` | Secondary text.                                                |
+| `leaf`         | `#e0eed8` | Light green accent (promotions, HU-22).                        |
+| `success`      | `#2a7743` | "Disponible", success messages and the focus outline.          |
+| `error`        | `#a8281c` | "Agotado" and error messages.                                  |
+| `warning`      | `#875a08` | Warnings.                                                      |
+| `info`         | `#07608f` | Information messages.                                          |
+
+All text colors pass WCAG AA on white; white text passes on `primary` and
+`primary-deep`. On blue bands the focus outline is white (class
+`on-primary`).
+
+### Typography
+
+Two families from [Fontshare](https://www.fontshare.com), loaded in
+`src/app/layout.tsx` through the Fontshare API:
+
+- **Cabinet Grotesk** (`font-display`, weights 700 and 800): brand, page
+  titles, product names and message titles.
+- **Switzer** (`font-sans`, weights 400, 500 and 600): everything else.
+
+Their license (ITF Free Font License) allows using them on our sites but
+not publishing the font files in a public repository, so they are not in
+the repo. Neither font has the colón sign (₡): it falls back to the system
+font. Prices use tabular figures (`tabular-nums`).
+
+| Token     | Size                            | Line height | Use                                 |
+| --------- | ------------------------------- | ----------- | ----------------------------------- |
+| `display` | `clamp(2.6rem, 7vw, 5.25rem)`   | 0.95        | Page title (h1).                    |
+| `title`   | `clamp(2rem, 4.6vw, 3.5rem)`    | 1           | Empty and error message titles.     |
+| `card`    | `clamp(1.15rem, 1.6vw, 1.3rem)` | 1.1         | Product name and price on the card. |
+| `brand`   | `1.6rem`                        | 1           | Brand in the header.                |
+| `body`    | `1.0625rem`                     | 1.45        | Body text (default).                |
+
+### Layout and spacing
+
+| Token            | Value                      | Use                                         |
+| ---------------- | -------------------------- | ------------------------------------------- |
+| `gutter`         | `clamp(1rem, 4.4vw, 4rem)` | Side margin of every page (`page` utility). |
+| `container-page` | `89.5rem`                  | Maximum width of the content.               |
+| `header`         | `4.75rem`                  | Header height from 640 px.                  |
+| `header-phone`   | `3.5rem`                   | Header height on phones.                    |
+
+Everything else uses the Tailwind spacing scale. Corners are always square
+(no `rounded`) and there are no shadows.
+
+### Buttons
+
+`buttonPrimary` and `buttonSecondary` in
+[`src/shared/ui/button.ts`](../src/shared/ui/button.ts): at least 52 px
+high, 2 px blue border, semibold text. Primary is filled blue; secondary is
+a blue outline on white. Disabled: `mist` background, `line` border and
+`text-muted` text. They work on `<button>` and on links.
+
+### Motion
+
+Only the loading placeholders move (`animate-wait`). With
+`prefers-reduced-motion` all animations and transitions are off.
 
 ## Online store principles
 
@@ -51,10 +128,16 @@ through Tailwind classes. Never hard-code a color in a component.
 
 ### Catalog (`/`)
 
-- Header: logo, search box, cart icon, "Mi cuenta".
+- Header: logo, search box, cart icon, "Mi cuenta". Each part arrives with
+  its story: HU-02 has only the brand; search with HU-03, "Ingresar" with
+  HU-24 and the cart with HU-05.
+- Blue title band under the header: "Todos los productos" and the number of
+  products.
+- Footer: the brand and "Ir al sitio principal", linked to
+  `NEXT_PUBLIC_LANDING_URL` (hidden if it is not set).
 - Category filter: horizontal chips on phones, side column on desktop.
-- Product card: image, name, price, "Agotado" label when out of stock and an
-  "Agregar" button. With an active promotion: old price struck through and
+- Product card: image, name, price, "Disponible" or "Agotado" (HU-02) and an
+  "Agregar" button (HU-05). With an active promotion: old price struck through and
   the new price.
 - No results: "No encontramos productos para «…»" and a button to clear the
   search and filters.
@@ -117,7 +200,8 @@ through Tailwind classes. Never hard-code a color in a component.
 - **Loading:** skeletons shaped like the cards.
 - **Connection error:** "No pudimos cargar los productos. Revisá tu conexión
   e intentá de nuevo" with a "Reintentar" button.
-- **Image fails to load:** generic image with the logo.
+- **No image or it fails to load:** generic image with the brand in blue on
+  `mist`, dimmed like the photos when the product is out of stock.
 
 ## Accessibility
 

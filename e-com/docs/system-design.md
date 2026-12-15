@@ -59,9 +59,9 @@ src/
 
 ## Data and state
 
-- **Catalog:** TanStack Query over `GET /productos`, `GET /productos/:id` and
-  `GET /categorias`. Search and filter live in the URL
-  (`?buscar=…&categoria=…`) so the link can be shared.
+- **Catalog:** TanStack Query over `GET /v1/products` (HU-02), `GET /productos/:id`
+  and `GET /categorias`. The page (`?pagina=`), search and filter live in the
+  URL (`?buscar=…&categoria=…`) so the link can be shared.
 - **Cart:** client state stored in `localStorage` (no account needed). It
   stores `producto_id` and quantity; price and availability are read again
   from the API when showing the cart and before checkout.
