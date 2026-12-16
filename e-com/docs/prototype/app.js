@@ -27,6 +27,34 @@ const CATEGORIES = [
 ];
 
 const PRODUCTS = [
+  // Primero los productos reales de la tienda, con su foto.
+  {
+    id: 5,
+    nombre: "Magnesio y potasio",
+    categoria: "Vitaminas",
+    precio: 7200,
+    stock: 3,
+    foto: "magnesio-potasio",
+    resumen: "Total Natural. Frasco de 60 cápsulas.",
+  },
+  {
+    id: 16,
+    nombre: "Vinagre de manzana",
+    categoria: "Superalimentos",
+    precio: 3900,
+    stock: 16,
+    foto: "vinagre-manzana",
+    resumen: "Isáu. Crudo y sin filtrar, 500 mL.",
+  },
+  {
+    id: 11,
+    nombre: "Ungüento de árnica y caléndula",
+    categoria: "Cuidado personal",
+    precio: 4500,
+    stock: 9,
+    foto: "arnica-calendula",
+    resumen: "Herbarium. Aplicación cutánea, 260 g.",
+  },
   {
     id: 1,
     nombre: "Omega 3",
@@ -62,14 +90,6 @@ const PRODUCTS = [
     stock: 20,
     foto: "manzanilla",
     resumen: "Caja de 25 bolsitas de flor de manzanilla.",
-  },
-  {
-    id: 5,
-    nombre: "Magnesio + Zinc",
-    categoria: "Vitaminas",
-    precio: 7200,
-    stock: 3,
-    resumen: "Frasco de 90 tabletas.",
   },
   {
     id: 6,
@@ -115,15 +135,6 @@ const PRODUCTS = [
     stock: 14,
     foto: "curcuma",
     resumen: "Frasco de 60 cápsulas.",
-  },
-  {
-    id: 11,
-    nombre: "Crema de caléndula",
-    categoria: "Cuidado personal",
-    precio: 4500,
-    stock: 9,
-    foto: "calendula",
-    resumen: "Para piel sensible, tubo de 60 g.",
   },
   {
     id: 12,
@@ -179,19 +190,13 @@ const CREDITS = [
   ["Cápsulas", "Oddman47", "CC0", "Fish_Oil_Capsules.jpg"],
 ];
 
-// Giro de la rueda que deja arriba un ingrediente de cada categoría.
-const WHEEL_TURN = {
-  Vitaminas: -144,
-  Superalimentos: -36,
-  "Tés e infusiones": -252,
-  "Cuidado personal": -72,
-  Deportistas: -324,
-};
-
 const DETAILS = {
   1: "Omega 3 de aceite de pescado purificado, rico en EPA y DHA. Una cápsula al día con las comidas.",
   2: "Vitamina C de liberación prolongada con bioflavonoides. Una tableta al día.",
   3: "Spirulina 100 % pura en polvo, fuente de proteína vegetal, hierro y clorofila. Mezclá una cucharadita en tu batido o jugo.",
+  5: "Cápsulas de magnesio y potasio de Total Natural. Cada cápsula contiene 36 mg de magnesio y 95 mg de potasio. Frasco de 60 cápsulas.",
+  11: "Ungüento de árnica y caléndula de Herbarium, de aplicación cutánea. Contenido neto: 260 g.",
+  16: "Vinagre de manzana Isáu, crudo y sin filtrar, con la madre. Ingredientes: manzanas y agua. Botella de 500 mL.",
 };
 
 // RN-19 y RN-20: promoción de ejemplo, siempre vigente.
@@ -461,13 +466,16 @@ function productTile(product) {
   const flag = out ? "Agotado" : promo ? `${promo.descuento} % menos` : "";
   return `<article class="tile ${out ? "tile--out" : ""}">
     <a class="tile__link" href="#/productos/${product.id}">
-      <span class="tile__media">${picture(product)}${flag ? `<span class="flag">${flag}</span>` : ""}</span>
+      <span class="tile__media">${picture(product)}${flag ? `<span class="flag ${out ? "flag--out" : ""}">${flag}</span>` : ""}</span>
+      <span class="tile__cat">${esc(product.categoria)}</span>
       <span class="tile__name">${esc(product.nombre)}</span>
       <span class="tile__desc">${esc(product.resumen)}</span>
     </a>
-    ${priceBlock(product)}
-    <button class="button button--line tile__add" type="button" data-act="add" data-id="${product.id}" ${out ? "disabled" : ""}
-      aria-label="${out ? `${esc(product.nombre)} agotado` : `Agregar ${esc(product.nombre)} al carrito`}">${out ? "Agotado" : "Agregar"}</button>
+    <div class="tile__buy">
+      <div>${priceBlock(product)}${stockTag(product)}</div>
+      <button class="button tile__add" type="button" data-act="add" data-id="${product.id}" ${out ? "disabled" : ""}
+        aria-label="${out ? `${esc(product.nombre)} agotado` : `Agregar ${esc(product.nombre)} al carrito`}">${out ? "Agotado" : "Agregar"}</button>
+    </div>
   </article>`;
 }
 
@@ -522,9 +530,9 @@ function catalogView(params) {
   const strip =
     promo && !filtered
       ? `<a class="offer" href="#/productos/${promoProduct.id}">
-          <strong>${esc(promoProduct.nombre)} con ${promo.descuento} % de descuento</strong>
-          <span class="offer__price">${colones(priceOf(promoProduct))}</span>
-          <span>Antes ${colones(promoProduct.precio)}. Hasta el ${longDate(promo.hasta)} o hasta agotar existencias.</span>
+          <span><strong>${esc(promoProduct.nombre)} con ${promo.descuento} % de descuento:</strong>
+          ${colones(priceOf(promoProduct))}, antes ${colones(promoProduct.precio)}. Hasta el ${longDate(promo.hasta)} o hasta agotar existencias.</span>
+          <span class="offer__go">Ver producto</span>
         </a>`
       : "";
 
@@ -560,20 +568,18 @@ function catalogView(params) {
     ? `Resultados para «<span data-search-echo></span>»`
     : esc(category || "Todos los productos");
 
-  return `<header class="masthead">
-      <div>
-        <h1 class="page-title">${title}</h1>
-        <p class="page-sub">${matches.length} ${matches.length === 1 ? "producto" : "productos"}</p>
-        ${filtered ? `<a class="masthead__clear" href="#/">Limpiar filtros</a>` : ""}
-      </div>
-      <div class="masthead__art"><img class="masthead__wheel" src="img/rueda.webp" alt="" style="--giro:${WHEEL_TURN[category] ?? 0}deg" data-picture /></div>
-    </header>
-    <div class="catalog">
+  return `<div class="catalog">
       <aside class="filters" aria-label="Categorías">
-        <h2 class="filters__title">Categorías</h2>
+        <h2 class="filters__title">Categoría</h2>
         <div class="chips">${chips}</div>
       </aside>
-      <section aria-label="Productos">${strip}${results}</section>
+      <section aria-label="Productos">
+        <header class="results-bar">
+          <h1 class="page-title">${title}</h1>
+          <p class="page-sub">${matches.length} ${matches.length === 1 ? "producto" : "productos"}${filtered ? ` · <a href="#/">Limpiar filtros</a>` : ""}</p>
+        </header>
+        ${strip}${results}
+      </section>
     </div>`;
 }
 
@@ -874,7 +880,7 @@ function creditsView() {
       `<li><a href="https://commons.wikimedia.org/wiki/File:${file}" target="_blank" rel="noopener">${title}</a><span>${author}</span><span>${license}</span></li>`,
   ).join("");
   return `<h1 class="page-title">Créditos de las fotos</h1>
-    <p class="page-sub">Fotos provisionales de Wikimedia Commons, recortadas y reducidas. La rueda se armó con ellas y se comparte con licencia CC BY-SA 4.0. Se reemplazan por las de la tienda.</p>
+    <p class="page-sub">Las fotos de magnesio y potasio, árnica y caléndula y vinagre de manzana son de Nativa 360. Las demás son provisionales de Wikimedia Commons, recortadas y reducidas; la rueda se armó con ellas y se comparte con licencia CC BY-SA 4.0. Se reemplazan por las de la tienda.</p>
     <ul class="credits">${rows}</ul>`;
 }
 

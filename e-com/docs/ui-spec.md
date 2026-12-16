@@ -17,9 +17,27 @@ WhatsApp message, and my orders.
 - The cart, session and orders are kept in the browser; use a private window
   to start from scratch.
 - `?demo=error` before the `#` simulates the API being down.
-- Photos in `prototype/img/` are placeholders from Wikimedia Commons; replace
-  them with the store's own photos. Authors and licenses are listed in
-  `#/creditos`, linked from the footer. Dates are relative to today.
+- Magnesio y potasio, Ungüento de árnica y caléndula and Vinagre de manzana
+  are real store products with Nativa 360's own photos; they are listed
+  first. The other products and every price are examples, and their photos
+  are placeholders from Wikimedia Commons, to be replaced with the store's
+  own. Authors and licenses are listed in `#/creditos`, linked from the
+  footer. Dates are relative to today.
+
+### Layout direction: "Estante"
+
+A practical shop layout where the product photo leads and blue is kept for
+the brand and the actions. It replaced the blue title band, the ingredient
+wheel and the oversized promotion price, which made every screen look the
+same and pushed the products down.
+
+- White header with a bottom border: brand in blue, search box on `mist`,
+  "Ingresar" as text and the cart as the only filled blue action.
+- Page titles in `text` color and a calm size; the catalog title sits above
+  the product grid, next to the product count.
+- Category filter as a list with a square marker (one category at a time).
+- Promotion as a thin `leaf` strip with a left `success` border.
+- Borderless product cards (see Catalog).
 
 ## Visual identity
 
@@ -49,23 +67,23 @@ as a one-off in a component.
 
 ### Colors
 
-| Token          | Value     | Use                                                            |
-| -------------- | --------- | -------------------------------------------------------------- |
-| `primary`      | `#0d3f9e` | Header, title band, headings, primary buttons, generic image.  |
-| `primary-deep` | `#08296b` | Footer and hover of primary buttons.                           |
-| `background`   | `#ffffff` | Page background and text on blue.                              |
-| `mist`         | `#eff3fa` | Image background, generic image, loading placeholders, hovers. |
-| `line`         | `#cfd9ea` | Borders and dividers; disabled buttons.                        |
-| `text`         | `#0e1b33` | Body text.                                                     |
-| `text-muted`   | `#4d5b73` | Secondary text.                                                |
-| `leaf`         | `#e0eed8` | Light green accent (promotions, HU-22).                        |
-| `success`      | `#2a7743` | "Disponible", success messages and the focus outline.          |
-| `error`        | `#a8281c` | "Agotado" and error messages.                                  |
-| `warning`      | `#875a08` | Warnings.                                                      |
-| `info`         | `#07608f` | Information messages.                                          |
+| Token          | Value     | Use                                                           |
+| -------------- | --------- | ------------------------------------------------------------- |
+| `primary`      | `#0d3f9e` | Brand, cart action, primary buttons, links, active filter.    |
+| `primary-deep` | `#08296b` | Footer and hover of primary buttons.                          |
+| `background`   | `#ffffff` | Page background and text on blue.                             |
+| `mist`         | `#eff3fa` | Image and search box background, generic image, placeholders. |
+| `line`         | `#cfd9ea` | Borders and dividers; disabled buttons.                       |
+| `text`         | `#0e1b33` | Body text.                                                    |
+| `text-muted`   | `#4d5b73` | Secondary text.                                               |
+| `leaf`         | `#e0eed8` | Light green accent (promotions, HU-22).                       |
+| `success`      | `#2a7743` | "Disponible", success messages and the focus outline.         |
+| `error`        | `#a8281c` | "Agotado" and error messages.                                 |
+| `warning`      | `#875a08` | Warnings.                                                     |
+| `info`         | `#07608f` | Information messages.                                         |
 
 All text colors pass WCAG AA on white; white text passes on `primary` and
-`primary-deep`. On blue bands the focus outline is white (class
+`primary-deep`. On the blue footer the focus outline is white (class
 `on-primary`).
 
 ### Typography
@@ -82,13 +100,13 @@ not publishing the font files in a public repository, so they are not in
 the repo. Neither font has the colón sign (₡): it falls back to the system
 font. Prices use tabular figures (`tabular-nums`).
 
-| Token     | Size                            | Line height | Use                                 |
-| --------- | ------------------------------- | ----------- | ----------------------------------- |
-| `display` | `clamp(2.6rem, 7vw, 5.25rem)`   | 0.95        | Page title (h1).                    |
-| `title`   | `clamp(2rem, 4.6vw, 3.5rem)`    | 1           | Empty and error message titles.     |
-| `card`    | `clamp(1.15rem, 1.6vw, 1.3rem)` | 1.1         | Product name and price on the card. |
-| `brand`   | `1.6rem`                        | 1           | Brand in the header.                |
-| `body`    | `1.0625rem`                     | 1.45        | Body text (default).                |
+| Token     | Size                            | Line height | Use                             |
+| --------- | ------------------------------- | ----------- | ------------------------------- |
+| `display` | `clamp(2rem, 3.4vw, 2.75rem)`   | 1           | Page title (h1).                |
+| `title`   | `clamp(1.75rem, 3.4vw, 2.5rem)` | 1.05        | Empty and error message titles. |
+| `card`    | `1.2rem` (`1.05rem` on phones)  | 1.15        | Product name on the card.       |
+| `brand`   | `1.6rem`                        | 1           | Brand in the header.            |
+| `body`    | `1.0625rem`                     | 1.45        | Body text (default).            |
 
 ### Layout and spacing
 
@@ -131,14 +149,17 @@ Only the loading placeholders move (`animate-wait`). With
 - Header: logo, search box, cart icon, "Mi cuenta". Each part arrives with
   its story: HU-02 has only the brand; search with HU-03, "Ingresar" with
   HU-24 and the cart with HU-05.
-- Blue title band under the header: "Todos los productos" and the number of
-  products.
+- Title above the product grid: "Todos los productos" (or the category or
+  search) and the number of products, with "Limpiar filtros" when filtered.
 - Footer: the brand and "Ir al sitio principal", linked to
   `NEXT_PUBLIC_LANDING_URL` (hidden if it is not set).
 - Category filter: horizontal chips on phones, side column on desktop.
-- Product card: image, name, price, "Disponible" or "Agotado" (HU-02) and an
-  "Agregar" button (HU-05). With an active promotion: old price struck through and
-  the new price.
+- Product card, without border: square image on `mist`, category, name,
+  short description, then price with "Disponible" or "Agotado" (HU-02) on
+  the left and a compact "Agregar" button (HU-05) on the right; on phones
+  the button goes under the price. Flags on the image corner: the discount
+  on `leaf`, "Agotado" in `error` on white. With an active promotion: old
+  price struck through and the new price.
 - No results: "No encontramos productos para «…»" and a button to clear the
   search and filters.
 
