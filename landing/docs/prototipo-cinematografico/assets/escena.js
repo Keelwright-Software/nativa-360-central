@@ -8,10 +8,11 @@
   const root = document.documentElement;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const saveData = !!(navigator.connection && navigator.connection.saveData);
-  const KEY = "nativa-movimiento";
+  // Nombre con que se recuerda en el navegador si el visitante pausó el movimiento.
+  const MOTION_PREFERENCE = "nativa-movimiento";
   let userPaused = false;
   try {
-    userPaused = localStorage.getItem(KEY) === "pausado";
+    userPaused = localStorage.getItem(MOTION_PREFERENCE) === "pausado";
   } catch {}
 
   const canMove = () => !reduced.matches && !saveData;
@@ -259,7 +260,7 @@
     b.addEventListener("click", () => {
       userPaused = !userPaused;
       try {
-        localStorage.setItem(KEY, userPaused ? "pausado" : "activo");
+        localStorage.setItem(MOTION_PREFERENCE, userPaused ? "pausado" : "activo");
       } catch {}
       syncMotion();
     });
