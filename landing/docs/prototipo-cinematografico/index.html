@@ -1,0 +1,2014 @@
+<!doctype html>
+<html lang="es-CR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Nativa 360 · Macrobiótica en Pérez Zeledón</title>
+    <meta
+      name="description"
+      content="Suplementos, infusiones y cuidado personal en San Isidro de El General, Pérez Zeledón."
+    />
+    <meta name="theme-color" content="#00235a" />
+    <link rel="preload" as="image" href="img/portada.webp" fetchpriority="high" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,700;1,6..96,400&display=swap"
+    />
+    <link
+      rel="stylesheet"
+      href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap"
+    />
+    <link rel="stylesheet" href="assets/escena.css" />
+    <script src="assets/datos.js"></script>
+    <style>
+      body {
+        margin: 0;
+        background: #faf9f3;
+        color: #082f40;
+        font-family: "Segoe UI", "Satoshi", Arial, sans-serif;
+      }
+
+      .featured,
+      .featured * {
+        box-sizing: border-box;
+      }
+
+      .featured button {
+        font: inherit;
+        cursor: pointer;
+        color: inherit;
+        border: 0;
+        background: none;
+      }
+      .featured button:focus-visible {
+        outline: 3px solid #075c86;
+        outline-offset: 5px;
+      }
+      .featured {
+        --mint: #087266;
+        --ink: #082f40;
+        --paper: #faf9f3;
+        color: var(--ink);
+        font-family: "Segoe UI", "Satoshi", Arial, sans-serif;
+        --serif: "Bodoni MT", "Bodoni Moda", Georgia, serif;
+        --width: min(88vw, 1210px);
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-height: min(100svh, 870px);
+        overflow: hidden;
+        background:
+          radial-gradient(ellipse 55% 51% at 0 48%, #bcefe765, transparent),
+          radial-gradient(ellipse 57% 57% at 100% 52%, #b9e6fa75, transparent),
+          linear-gradient(var(--paper), #f5fbf9 48%, var(--paper));
+        padding: clamp(40px, 4vw, 72px) 0 clamp(58px, 6vw, 96px);
+      }
+
+      .featured .title {
+        width: var(--width);
+        margin: 0 auto;
+        text-align: center;
+        color: var(--ink);
+        font: bold clamp(42px, 5.4vw, 90px)/1.05 var(--serif);
+        letter-spacing: -0.04em;
+      }
+      .featured .house,
+      .featured dt {
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+      .featured .close,
+      .featured .plus {
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        width: 44px;
+        height: 44px;
+        border: 1px solid #08726659;
+      }
+      .featured .cards {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: clamp(18px, 2vw, 32px);
+        width: var(--width);
+        margin: clamp(18px, 2.6vw, 56px) auto 0;
+      }
+      .featured .card {
+        --accent: #066959;
+        --halo: #a2e6dc;
+        --spot: #128b7d;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        color: var(--ink);
+        padding: 0 clamp(16px, 2vw, 32px) 23px;
+        isolation: isolate;
+      }
+      .featured .card:nth-child(2) {
+        --accent: #085c88;
+        --halo: #b4e3fb;
+        --spot: #127eb7;
+      }
+      .featured .card:nth-child(3) {
+        --accent: #254a8d;
+        --halo: #c4d6fc;
+        --spot: #315aa9;
+      }
+      .featured .card::before {
+        content: "";
+        position: absolute;
+        inset: clamp(100px, 10vw, 152px) 0 0;
+        z-index: -2;
+        background:
+          radial-gradient(ellipse 100% 69% at 50% 0%, #ffffff57, transparent),
+          linear-gradient(
+            180deg,
+            var(--halo) -3%,
+            color-mix(in srgb, var(--halo) 40%, white) 55%,
+            #fffffc 100%
+          );
+        border: 1px solid color-mix(in srgb, var(--accent) 14%, transparent);
+        border-radius: 28px;
+        box-shadow:
+          inset 0 1px 0 #ffffffbd,
+          0 15px 36px -17px #074a5b42;
+        transition: border-color 0.35s;
+      }
+      .featured .product {
+        width: 100%;
+        height: clamp(196px, 18.7vw, 276px);
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        position: relative;
+        margin-bottom: 22px;
+        pointer-events: none;
+      }
+      .featured .product::before {
+        position: absolute;
+        content: "";
+        bottom: -2%;
+        height: 9%;
+        width: 64%;
+        background: radial-gradient(ellipse, #073c5145, transparent 68%);
+        filter: blur(4px);
+      }
+      .featured .pack {
+        position: relative;
+        height: 100%;
+        filter: drop-shadow(2px 14px 14px #073c5130);
+        transition: transform 0.45s ease;
+      }
+      .featured .pack img {
+        display: block;
+        height: 100%;
+        width: auto;
+      }
+      .featured .minerals {
+        height: 102%;
+        transform-origin: bottom;
+        bottom: -2%;
+      }
+      .featured .minerals img {
+        transform: translateX(6%);
+      }
+      .featured .ointment {
+        height: 69%;
+        max-width: 99%;
+      }
+      .featured .ointment img {
+        max-width: 100%;
+        clip-path: polygon(
+          2.6% 6%,
+          3% 5%,
+          5% 4%,
+          12% 3%,
+          30% 2%,
+          54% 1.7%,
+          84% 2.5%,
+          94% 3.5%,
+          96.7% 5%,
+          97% 6.5%,
+          97% 19%,
+          92.6% 20%,
+          92.6% 85%,
+          92% 90%,
+          90% 93%,
+          86% 95%,
+          78% 97%,
+          65% 98%,
+          38% 98%,
+          24% 97.5%,
+          15% 96%,
+          10% 93%,
+          8% 90%,
+          7.6% 86%,
+          7.6% 20%,
+          2.6% 19%
+        );
+      }
+      .featured .vinegar img {
+        clip-path: polygon(
+          32.4% 3.4%,
+          34% 2.6%,
+          40% 1.7%,
+          48% 1.3%,
+          55% 1.4%,
+          61% 2%,
+          65.8% 3.2%,
+          65.8% 10%,
+          64% 10.5%,
+          64% 19%,
+          65.4% 21.5%,
+          70.5% 24%,
+          75% 26%,
+          78.3% 28%,
+          79% 30%,
+          79% 98%,
+          78% 99%,
+          75% 99.7%,
+          23% 99.7%,
+          20.5% 99%,
+          20% 97.5%,
+          20% 30%,
+          21% 28%,
+          24% 26%,
+          29% 23.5%,
+          33% 21%,
+          34.5% 19%,
+          34.5% 10.5%,
+          32.4% 10%
+        );
+      }
+      .featured .house {
+        color: var(--accent);
+        font-size: 12px;
+      }
+      .featured h3 {
+        margin: 10px 0 7px;
+        font: bold clamp(23px, 2.22vw, 33px)/1.08 var(--serif);
+        letter-spacing: -0.01em;
+      }
+      .featured .brand {
+        color: #385466;
+        margin: 0 0 22px;
+        font-size: 15px;
+      }
+      .featured .action {
+        border-top: 1px solid #19546929;
+        width: 100%;
+        margin-top: auto;
+        padding-top: 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 16px;
+      }
+      .featured .open {
+        display: flex;
+        align-items: center;
+        font-size: 14px;
+        gap: 12px;
+        padding: 0;
+        color: var(--accent);
+        font-weight: 600;
+      }
+      .featured .open::after {
+        position: absolute;
+        inset: 0;
+        content: "";
+        border-radius: 26px;
+      }
+      .featured .plus {
+        background: var(--spot);
+        border: 0;
+        width: 38px;
+        height: 38px;
+        transition: transform 0.35s;
+      }
+      .featured .plus::before,
+      .featured .plus::after {
+        content: "";
+        width: 15px;
+        height: 2px;
+        background: #fff;
+        grid-area: 1/1;
+      }
+      .featured .plus::after {
+        transform: rotate(90deg);
+      }
+      .featured .card:is(:hover, :focus-within) .pack {
+        transform: translateY(-9px) rotate(-2deg);
+      }
+      .featured .card:is(:hover, :focus-within) .plus {
+        transform: rotate(90deg);
+      }
+      .featured .card:is(:hover, :focus-within)::before {
+        border-color: var(--accent);
+      }
+      .featured dialog {
+        background: #fffdf8;
+        color: var(--ink);
+        padding: 0;
+        width: min(680px, 92vw);
+        border: 1px solid #0c595734;
+        border-radius: 24px;
+      }
+      .featured dialog::backdrop {
+        background: #011321cf;
+        backdrop-filter: blur(5px);
+      }
+      .featured .close {
+        position: absolute;
+        right: 14px;
+        top: 14px;
+        font-size: 25px;
+        background: #fffffff2;
+      }
+      .featured .details {
+        display: grid;
+        grid-template-columns: 41% 1fr;
+        align-items: center;
+      }
+      .featured .photo {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .featured .info {
+        padding: 52px 28px 28px;
+      }
+      .featured .info h3 {
+        font-size: 32px;
+      }
+      .featured dl {
+        margin: 25px 0 0;
+      }
+      .featured dt {
+        border-top: 1px solid #0b615a27;
+        color: var(--mint);
+        padding-top: 12px;
+        font-size: 10px;
+      }
+      .featured dd {
+        margin: 4px 0 12px;
+      }
+      @media (max-width: 920px) {
+        .featured {
+          --width: 93vw;
+        }
+        .featured .cards {
+          gap: 12px;
+        }
+        .featured .action {
+          font-size: 14px;
+        }
+        .featured .open {
+          gap: 6px;
+        }
+      }
+      @media (max-width: 760px) {
+        .featured {
+          --width: 88vw;
+          min-height: auto;
+          padding-top: 42px;
+        }
+        .featured .cards {
+          grid-template-columns: 1fr;
+          max-width: 420px;
+          gap: 35px;
+          margin-top: 26px;
+        }
+        .featured .card {
+          padding-inline: 24px;
+        }
+        .featured .product {
+          height: 210px;
+        }
+        .featured .action {
+          font-size: 16px;
+        }
+        .featured h3 {
+          font-size: 29px;
+        }
+        .featured .brand {
+          margin-bottom: 18px;
+        }
+        .featured .details {
+          grid-template-columns: 1fr;
+        }
+        .featured .photo {
+          max-height: 34svh;
+          object-fit: contain;
+          background: #e4f5f4;
+        }
+        .featured .info {
+          padding: 22px;
+        }
+        .featured .info h3 {
+          font-size: 28px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .featured .pack,
+        .featured .plus,
+        .featured .card::before {
+          transition: none;
+        }
+        .featured .card:is(:hover, :focus-within) .pack {
+          transform: none;
+        }
+      }
+
+      .featured::before {
+        content: "";
+        position: absolute;
+        inset: auto 0 0;
+        z-index: -1;
+        height: clamp(260px, 35vw, 580px);
+        pointer-events: none;
+        background: url("img/valle-nativa.webp") center bottom / 100% 100% no-repeat;
+        opacity: 0.15;
+        mask-image: linear-gradient(transparent 5%, #000 56%, #000 74%, transparent);
+      }
+      @media (max-width: 760px) {
+        .featured::before {
+          background-size: cover;
+        }
+        .featured {
+          background-size:
+            100% 100%,
+            100% 100%,
+            100% 100%;
+        }
+      }
+
+      .featured .title em {
+        font-weight: 400;
+        color: var(--mint);
+      }
+      .featured dialog .house {
+        color: var(--mint);
+      }
+      .featured .close {
+        color: var(--ink);
+      }
+      .featured .kicker {
+        margin: 0 auto 14px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: var(--mint);
+        font-size: 12px;
+        letter-spacing: 0.22em;
+        font-weight: 650;
+        text-transform: uppercase;
+      }
+      .featured .kicker::before,
+      .featured .kicker::after {
+        content: "";
+        background: #25998a;
+        width: 18px;
+        height: 10px;
+        border-radius: 100% 0 100% 0;
+        transform: rotate(12deg);
+      }
+      .featured .kicker::before {
+        transform: scaleX(-1) rotate(12deg);
+      }
+      .featured::before {
+        transform: scaleX(-1);
+      }
+      @media (max-width: 760px) {
+        .featured .title {
+          font-size: clamp(42px, 10.5vw, 58px);
+          text-wrap: balance;
+        }
+      }
+
+      .houses,
+      .houses * {
+        box-sizing: border-box;
+      }
+
+      .houses button {
+        font: inherit;
+        cursor: pointer;
+        color: inherit;
+        border: 0;
+        background: none;
+      }
+      .houses button:focus-visible {
+        outline: 3px solid #075c86;
+        outline-offset: 5px;
+      }
+      .houses {
+        --mint: #087266;
+        --ink: #082f40;
+        --paper: #faf9f3;
+        color: var(--ink);
+        font-family: "Segoe UI", "Satoshi", Arial, sans-serif;
+        --serif: "Bodoni MT", "Bodoni Moda", Georgia, serif;
+        --width: min(88vw, 1210px);
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-height: min(100svh, 870px);
+        overflow: hidden;
+        background:
+          radial-gradient(ellipse 55% 51% at 0 48%, #bcefe765, transparent),
+          radial-gradient(ellipse 57% 57% at 100% 52%, #b9e6fa75, transparent),
+          linear-gradient(var(--paper), #f5fbf9 48%, var(--paper));
+        padding: clamp(40px, 4vw, 72px) 0 clamp(58px, 6vw, 96px);
+      }
+      .houses .bar {
+        width: var(--width);
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .houses .eyebrow {
+        margin: 0;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+      .houses .eyebrow {
+        color: var(--mint);
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+      .houses .eyebrow::before {
+        content: "";
+        width: 36px;
+        height: 1px;
+        background: var(--mint);
+      }
+      .houses .pause {
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        width: 44px;
+        height: 44px;
+        border: 1px solid #08726659;
+      }
+      .houses .pause:hover {
+        background: #d1f2eb;
+      }
+      .houses .pause::before {
+        content: "";
+        height: 13px;
+        width: 4px;
+        border-inline: 3px solid var(--mint);
+      }
+      .houses .pause[aria-pressed="true"]::before {
+        height: 0;
+        width: 0;
+        border: 7px solid transparent;
+        border-right: 0;
+        border-left: 11px solid var(--mint);
+        transform: translateX(2px);
+      }
+      .houses .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      .houses .title {
+        margin: 8px 0 0;
+        font: bold clamp(74px, 8.4vw, 180px)/1.08 var(--serif);
+        letter-spacing: 0.008em;
+      }
+      .houses .track {
+        display: flex;
+        width: max-content;
+        white-space: nowrap;
+        color: #0a7069;
+        animation: marquee 29s linear infinite;
+        text-transform: uppercase;
+      }
+      .houses .track span {
+        display: flex;
+        align-items: center;
+      }
+      .houses .track span::after {
+        content: "";
+        display: inline-block;
+        width: 0.44em;
+        height: 0.26em;
+        margin: 0 0.42em;
+        border-radius: 100% 0 100% 0;
+        background: #26bab1;
+        transform: rotate(-13deg);
+      }
+      @keyframes marquee {
+        from {
+          transform: translateX(calc(50vw - 37.5% + 0.64em));
+        }
+        to {
+          transform: translateX(calc(50vw - 62.5% + 0.64em));
+        }
+      }
+      .houses.paused .track {
+        animation-play-state: paused;
+      }
+      .houses .cards {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        width: var(--width);
+        margin: clamp(36px, 4vw, 64px) auto 0;
+        gap: clamp(16px, 2vw, 32px);
+      }
+      .houses .card {
+        --accent: #066959;
+        --halo: #a2e6dc;
+        --spot: #128b7d;
+        --size: min(18.2vw, 250px);
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: start;
+        padding-bottom: clamp(28px, 2.9vw, 44px);
+      }
+      .houses .card:nth-child(2) {
+        --accent: #085c88;
+        --halo: #b4e3fb;
+        --spot: #127eb7;
+      }
+      .houses .card:nth-child(3) {
+        --accent: #254a8d;
+        --halo: #c4d6fc;
+        --spot: #315aa9;
+      }
+      .houses .card::before {
+        content: "";
+        position: absolute;
+        inset: calc(var(--size) * 0.46) 0 0;
+        z-index: -1;
+        border: 1px solid color-mix(in srgb, var(--accent) 14%, transparent);
+        border-radius: 28px;
+        background:
+          radial-gradient(ellipse 100% 69% at 50% 0%, #ffffff57, transparent),
+          linear-gradient(
+            180deg,
+            var(--halo) -3%,
+            color-mix(in srgb, var(--halo) 40%, white) 55%,
+            #fffffc 100%
+          );
+        box-shadow:
+          inset 0 1px 0 #ffffffbd,
+          0 15px 36px -17px #074a5b42;
+        transition: border-color 0.35s;
+      }
+      .houses .seal {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: var(--size);
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: radial-gradient(ellipse at 40% 25%, #fff 20%, #f9faf6 67%, #dce5e5 100%);
+        box-shadow:
+          inset 0 2px 3px white,
+          0 3px 0 #ffffffcc,
+          0 16px 28px -10px #063b543b;
+        transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.25, 1);
+      }
+      .houses .seal::before {
+        content: "";
+        position: absolute;
+        inset: -9px;
+        border: 1px solid color-mix(in srgb, var(--spot) 45%, transparent);
+        border-radius: 50%;
+      }
+      .houses .seal img {
+        display: block;
+        width: 82%;
+        height: auto;
+      }
+      .houses .card:nth-child(2) img {
+        width: 77%;
+      }
+      .houses .card:nth-child(3) img {
+        width: 84%;
+      }
+      .houses .card h3 {
+        margin: clamp(26px, 2.5vw, 42px) 0 0;
+        font: bold clamp(24px, 2.7vw, 40px)/1.1 var(--serif);
+        text-align: center;
+        letter-spacing: -0.015em;
+      }
+      .houses .sprout {
+        display: flex;
+        width: 112px;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 17px;
+        color: var(--accent);
+      }
+      .houses .sprout::before,
+      .houses .sprout::after {
+        content: "";
+        height: 1px;
+        width: 36px;
+        background: currentColor;
+        opacity: 0.5;
+      }
+      .houses .sprout i {
+        display: flex;
+        align-items: flex-end;
+        gap: 2px;
+      }
+      .houses .sprout i::before,
+      .houses .sprout i::after {
+        content: "";
+        background: currentColor;
+      }
+      .houses .sprout i::before {
+        width: 9px;
+        height: 10px;
+        border-radius: 0 100% 0 100%;
+      }
+      .houses .sprout i::after {
+        width: 12px;
+        height: 15px;
+        border-radius: 100% 0 100% 0;
+      }
+      @media (hover: hover) {
+        .houses .card:hover .seal {
+          transform: translateY(-8px);
+        }
+        .houses .card:hover::before {
+          border-color: var(--accent);
+        }
+      }
+      @media (max-width: 920px) {
+        .houses {
+          --width: 93vw;
+        }
+        .houses .eyebrow {
+          font-size: 10px;
+        }
+        .houses .card {
+          --size: 20vw;
+        }
+      }
+      @media (max-width: 760px) {
+        .houses {
+          --width: 88vw;
+          min-height: auto;
+          padding-top: 42px;
+        }
+        .houses .title {
+          font-size: clamp(54px, 14vw, 80px);
+          margin-top: 16px;
+        }
+        .houses .cards {
+          grid-template-columns: 1fr;
+          max-width: 400px;
+          gap: 44px;
+          margin-top: 34px;
+        }
+        .houses .card {
+          --size: min(49vw, 195px);
+        }
+        .houses .card h3 {
+          font-size: 30px;
+        }
+        .houses .eyebrow {
+          letter-spacing: 0.13em;
+        }
+        .houses .eyebrow::before {
+          width: 18px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .houses .track {
+          animation: none;
+          width: 100%;
+          justify-content: center;
+        }
+        .houses .track span + span,
+        .houses .track span::after,
+        .houses .pause {
+          display: none;
+        }
+        .houses .title {
+          font-size: 8.1vw;
+          margin-top: 24px;
+        }
+        .houses .card:hover .seal {
+          transform: none;
+        }
+        .houses .card::before,
+        .houses .seal {
+          transition: none;
+        }
+      }
+
+      .houses::before {
+        content: "";
+        position: absolute;
+        inset: auto 0 0;
+        z-index: -1;
+        height: clamp(260px, 35vw, 580px);
+        pointer-events: none;
+        background: url("img/valle-nativa.webp") center bottom / 100% 100% no-repeat;
+        opacity: 0.15;
+        mask-image: linear-gradient(transparent 5%, #000 56%, #000 74%, transparent);
+      }
+      @media (max-width: 760px) {
+        .houses::before {
+          background-size: cover;
+        }
+        .houses {
+          background-size:
+            100% 100%,
+            100% 100%,
+            100% 100%;
+        }
+      }
+
+      .houses .track b {
+        font-weight: inherit;
+        color: #0a3f5a;
+        margin-right: 0.23em;
+      }
+      .houses .pause {
+        background: #ffffff82;
+      }
+      .houses .pause:hover {
+        background: #d6f2ed;
+      }
+      @media (max-width: 760px) {
+        .houses .title {
+          font-size: min(8.35vw, 64px);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .houses .title {
+          font-size: 7.25vw;
+        }
+      }
+
+      .categories,
+      .categories * {
+        box-sizing: border-box;
+      }
+      .categories {
+        --ink: #092e42;
+        --serif: "Bodoni MT", "Bodoni Moda", Georgia, serif;
+        color: var(--ink);
+        font:
+          16px/1.4 "Segoe UI",
+          "Satoshi",
+          Arial,
+          sans-serif;
+        padding: clamp(48px, 6vw, 90px) 5% clamp(54px, 7vw, 115px);
+        background: linear-gradient(180deg, #faf9f3, #fffdf8 60%, #faf9f3);
+      }
+      .categories header {
+        text-align: center;
+      }
+      .categories .leaf {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        margin: 0 0 16px;
+        font-weight: 650;
+        font-size: 12px;
+        letter-spacing: 0.22em;
+        color: #167368;
+        text-transform: uppercase;
+      }
+      .categories .leaf::before,
+      .categories .leaf::after {
+        content: "";
+        background: #25998a;
+        width: 18px;
+        height: 10px;
+        border-radius: 100% 0 100% 0;
+        transform: rotate(12deg);
+      }
+      .categories .leaf::before {
+        transform: scaleX(-1) rotate(12deg);
+      }
+      .categories h2,
+      .categories h3 {
+        margin: 0;
+        font: bold clamp(48px, 5.4vw, 90px)/1.04 var(--serif);
+        letter-spacing: -0.04em;
+        text-wrap: balance;
+      }
+      .categories em {
+        font-weight: 400;
+        color: #107569;
+      }
+      .categories .collection {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: clamp(14px, 1.55vw, 24px);
+        max-width: 1360px;
+        margin: clamp(35px, 4.2vw, 68px) auto 0;
+      }
+      .categories button {
+        cursor: pointer;
+        font: inherit;
+        color: inherit;
+      }
+      .categories button:focus-visible {
+        outline: 3px solid #13665a;
+        outline-offset: 5px;
+      }
+      .categories .tile {
+        --paper: #ffedc2;
+        --ink: #633716;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        align-items: center;
+        color: var(--ink);
+        border: none;
+        isolation: isolate;
+        padding: 0 0 24px;
+        border-radius: 999px 999px 30px 30px / 50% 50% 30px 30px;
+        background: transparent;
+      }
+      .categories .tile:nth-child(2) {
+        --paper: #dceac3;
+        --ink: #244e2b;
+      }
+      .categories .tile:nth-child(3) {
+        --paper: #c5ece4;
+        --ink: #0c514d;
+      }
+      .categories .tile:nth-child(4) {
+        --paper: #ffdbd1;
+        --ink: #713536;
+      }
+      .categories .tile:nth-child(5) {
+        --paper: #d9e1fc;
+        --ink: #233e75;
+      }
+      .categories .tile::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: 50% 50% 27px 27px / 34% 34% 27px 27px;
+        background:
+          radial-gradient(ellipse at 50% 28%, #ffffff88, transparent 51%),
+          linear-gradient(163deg, var(--paper) 32%, color-mix(in srgb, var(--paper), white 33%));
+        box-shadow: inset 0 0 0 1px #152e3306;
+        transition:
+          box-shadow 0.35s,
+          transform 0.35s;
+      }
+      .categories .art {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 100%;
+        aspect-ratio: 1;
+        margin: 4% auto 0;
+      }
+      .categories .art::before {
+        content: "";
+        position: absolute;
+        width: 60%;
+        height: 8%;
+        bottom: 11%;
+        background: radial-gradient(ellipse, currentColor, transparent 68%);
+        filter: blur(5px);
+        opacity: 0.23;
+      }
+      .categories .art img {
+        display: block;
+        width: 78%;
+        position: relative;
+        height: auto;
+        filter: drop-shadow(0 12px 10px #102d3022);
+        transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.25, 1);
+      }
+      .categories .tile:nth-child(2) img {
+        width: 70%;
+      }
+      .categories .tile:nth-child(3) img {
+        width: 82%;
+      }
+      .categories .tile:nth-child(5) img {
+        width: 74%;
+      }
+      .categories .name {
+        font: bold clamp(20px, 1.8vw, 29px)/1.12 var(--serif);
+        letter-spacing: -0.025em;
+        padding-inline: 5px;
+        margin: 0 0 22px;
+      }
+      .categories .arrow {
+        display: grid;
+        place-items: center;
+        height: 42px;
+        width: 42px;
+        margin-top: auto;
+        border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+        border-radius: 50%;
+        background: #ffffff52;
+        font:
+          23px/1 "Segoe UI Symbol",
+          sans-serif;
+        transition:
+          color 0.3s,
+          background 0.3s;
+      }
+      .categories .tile:is(:hover, :focus-visible) img {
+        transform: translateY(-9px) rotate(-4deg) scale(1.07);
+      }
+      .categories .tile:is(:hover, :focus-visible) .arrow {
+        background: var(--ink);
+        color: white;
+      }
+      .categories .tile:is(:hover, :focus-visible)::before {
+        box-shadow: 0 15px 28px -12px #0d46552b;
+        transform: translateY(-3px);
+      }
+      .categories dialog {
+        width: min(92vw, 460px);
+        color: var(--ink);
+        border: none;
+        border-radius: 30px;
+        padding: 0;
+        background: #fffdf8;
+        box-shadow: 0 18px 65px #06263e33;
+      }
+      .categories dialog::backdrop {
+        background: #021f31a6;
+        backdrop-filter: blur(4px);
+      }
+      .categories .close {
+        position: absolute;
+        right: 15px;
+        top: 15px;
+        width: 44px;
+        height: 44px;
+        border: none;
+        border-radius: 50%;
+        background: #fffd;
+        font-size: 26px;
+      }
+      .categories .selection {
+        padding: 24px 18px 26px;
+        background: var(--paper);
+        text-align: center;
+      }
+      .categories .selection img {
+        width: 125px;
+        display: block;
+        margin: auto;
+      }
+      .categories h3 {
+        font-size: 36px;
+      }
+      .categories .examples {
+        margin: 0;
+        padding: 22px 28px 14px;
+        list-style: none;
+      }
+      .categories .examples li {
+        padding: 14px 0;
+        font-weight: 600;
+        font-size: 18px;
+      }
+      .categories .examples li + li {
+        border-top: 1px solid #152e3322;
+      }
+      .categories .examples span {
+        display: block;
+        color: #4a625f;
+        font-weight: 400;
+        font-size: 15px;
+      }
+      .categories .caption {
+        margin: 0;
+        color: #32645e;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        font-weight: 650;
+        padding: 24px 28px 0;
+      }
+      .categories .caption + .examples {
+        padding-top: 4px;
+      }
+      @media (max-width: 1090px) {
+        .categories .collection {
+          grid-template-columns: repeat(6, minmax(0, 1fr));
+          max-width: 790px;
+          gap: 20px;
+        }
+        .categories .tile {
+          grid-column: span 2;
+        }
+        .categories .tile:nth-child(4) {
+          grid-column: 2 / span 2;
+        }
+        .categories .name {
+          font-size: clamp(20px, 2.45vw, 26px);
+        }
+      }
+      @media (max-width: 690px) {
+        .categories {
+          padding-inline: 4.5%;
+        }
+        .categories h2 {
+          font-size: clamp(40px, 10.4vw, 60px);
+        }
+        .categories .collection {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 14px;
+          max-width: 450px;
+        }
+        .categories .tile,
+        .categories .tile:nth-child(4) {
+          grid-column: auto;
+          padding: 0 0 16px;
+        }
+        .categories .name {
+          font-size: clamp(16px, 4.8vw, 23px);
+          margin-bottom: 14px;
+        }
+        .categories .arrow {
+          width: 35px;
+          height: 35px;
+          font-size: 19px;
+        }
+        .categories .tile:last-child {
+          grid-column: 1/-1;
+          flex-direction: row;
+          padding: 4px 16px 4px 5px;
+        }
+        .categories .tile:last-child::before {
+          border-radius: 27px;
+        }
+        .categories .tile:last-child .art {
+          width: 33%;
+          margin: 0;
+        }
+        .categories .tile:last-child .name {
+          margin: 0;
+          font-size: clamp(20px, 5.7vw, 25px);
+        }
+        .categories .tile:last-child .arrow {
+          margin: 0 0 0 auto;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .categories .tile::before,
+        .categories .arrow,
+        .categories .art img {
+          transition: none;
+        }
+        .categories .tile:is(:hover, :focus-visible) img,
+        .categories .tile:is(:hover, :focus-visible)::before {
+          transform: none;
+        }
+      }
+
+      .nv-footer,
+      .nv-footer * {
+        box-sizing: border-box;
+      }
+      .nv-footer {
+        --pine: #087266;
+        --ink: #082f40;
+        --paper: #faf9f3;
+        --serif: "Bodoni MT", "Bodoni Moda", Georgia, serif;
+        font:
+          16px/1.52 "Segoe UI",
+          "Satoshi",
+          Arial,
+          sans-serif;
+        color: var(--ink);
+        background: var(--paper);
+      }
+      .nv-footer :is(h2, h3, p) {
+        margin: 0;
+      }
+      .nv-footer :is(a, button) {
+        background: none;
+        border: none;
+        color: inherit;
+        padding: 0;
+        text-decoration: none;
+        cursor: pointer;
+        font: inherit;
+      }
+      .nv-footer :focus-visible {
+        outline: 3px solid #e89a26;
+        outline-offset: 4px;
+      }
+      .nv-footer .nv-info {
+        margin: auto;
+        max-width: 1420px;
+        padding: clamp(40px, 4vw, 74px) 6% 12px;
+        display: grid;
+        grid-template-columns: 1.3fr 1fr 1fr;
+        gap: 6%;
+      }
+      .nv-footer .nv-label {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        text-transform: uppercase;
+        letter-spacing: 0.19em;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--pine);
+      }
+      .nv-footer svg.ico {
+        height: 1.26em;
+        width: 1.26em;
+        stroke: currentColor;
+        stroke-width: 1.65;
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex: none;
+      }
+      .nv-footer .nv-label svg.ico {
+        width: 23px;
+        height: 23px;
+      }
+      .nv-footer h2 {
+        font: 700 clamp(42px, 4.6vw, 74px)/1 var(--serif);
+        letter-spacing: -0.055em;
+        margin: 10px 0 12px;
+      }
+      .nv-footer em {
+        color: var(--pine);
+        font-weight: 400;
+      }
+      .nv-footer .nv-address {
+        max-width: 40ch;
+        text-wrap: pretty;
+      }
+      .nv-footer .nv-actions {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-top: 18px;
+      }
+      .nv-footer .nv-actions button,
+      .nv-footer .nv-call {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+        font-size: 15px;
+      }
+      .nv-footer .nv-actions .nv-map {
+        padding: 11px 20px;
+        background: var(--pine);
+        color: white;
+        border-radius: 32px;
+        transition: background 0.2s;
+      }
+      .nv-footer .nv-actions .nv-map:hover {
+        background: var(--ink);
+      }
+      .nv-footer h3 {
+        font: 700 30px/1.15 var(--serif);
+        letter-spacing: -0.035em;
+        margin: 6px 0 18px;
+      }
+      .nv-footer .nv-hours p,
+      .nv-footer .nv-event {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .nv-footer .nv-hours p {
+        padding: 5px 0;
+      }
+      .nv-footer .nv-hours b {
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      .nv-footer .nv-call {
+        margin-top: 13px;
+        color: var(--pine);
+      }
+      .nv-footer .nv-event {
+        text-align: left;
+        width: 100%;
+        padding: 12px 0;
+        border-top: 1px solid #185d522f;
+        line-height: 1.3;
+      }
+      .nv-footer .nv-event span {
+        display: grid;
+        gap: 5px;
+        font-weight: 600;
+      }
+      .nv-footer small {
+        font-size: 14px;
+        font-weight: 400;
+        color: #45625e;
+      }
+      .nv-footer nav a,
+      .nv-footer .nv-call,
+      .nv-footer .nv-actions button {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+      }
+      .nv-footer .nv-pending {
+        display: block;
+        margin-top: 6px;
+        font-size: 13px;
+        font-style: italic;
+      }
+      .nv-footer .nv-event svg {
+        width: 35px;
+        height: 35px;
+        padding: 7px;
+        border: 1px solid #14736455;
+        border-radius: 50%;
+        transition: 0.25s;
+      }
+      .nv-footer .nv-event:hover svg {
+        background: var(--pine);
+        color: white;
+        transform: rotate(12deg);
+      }
+      .nv-footer .nv-call:hover,
+      .nv-footer .nv-actions button + button:hover,
+      .nv-footer nav a:hover {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      .nv-footer .nv-view {
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+        aspect-ratio: 3/1;
+        background: linear-gradient(var(--paper), #fee7b5 24%, #0e5053 78%);
+        pointer-events: none;
+      }
+      .nv-footer .nv-view img,
+      .nv-footer .nv-name {
+        position: absolute;
+        left: 0;
+        width: 100%;
+        display: block;
+      }
+      .nv-footer .nv-hills {
+        inset: 0;
+        height: 100%;
+        object-fit: cover;
+        mask-image: linear-gradient(transparent, #000 22%);
+      }
+      .nv-footer .nv-name {
+        bottom: 16%;
+        height: 51%;
+        color: #fffbee;
+        filter: drop-shadow(0 3px 13px #033b4220);
+      }
+      .nv-footer .nv-name text {
+        font:
+          bold 212px "Century Gothic",
+          "Satoshi",
+          Arial,
+          sans-serif;
+        letter-spacing: -10px;
+        fill: currentColor;
+      }
+      .nv-footer .nv-garden {
+        bottom: -1px;
+        height: 73%;
+      }
+      .nv-footer .nv-view:after {
+        position: absolute;
+        content: "";
+        inset: 89% 0 0;
+        background: linear-gradient(transparent, #033636);
+      }
+      .nv-footer .nv-bottom,
+      .nv-footer nav {
+        display: flex;
+        align-items: center;
+        gap: clamp(20px, 2.8vw, 55px);
+      }
+      .nv-footer .nv-bottom {
+        padding: 12px 6% 22px;
+        background: #033636;
+        color: #fffbee;
+        font-size: 14px;
+        justify-content: space-between;
+      }
+      .nv-footer .nv-bottom button {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      .nv-footer .nv-bottom svg.ico {
+        height: 38px;
+        width: 38px;
+        border: 1px solid #badecf80;
+        border-radius: 50%;
+        padding: 9px;
+      }
+      .nv-footer dialog {
+        width: min(90%, 450px);
+        border: 0;
+        border-radius: 22px;
+        padding: 36px;
+        background: var(--paper);
+        color: var(--ink);
+      }
+      .nv-footer dialog::backdrop {
+        background: #012d36a8;
+      }
+      .nv-footer dialog h3 {
+        margin: 16px 0 12px;
+      }
+      .nv-footer dialog button {
+        margin-top: 20px;
+        font-weight: 600;
+        color: var(--pine);
+        text-decoration: underline;
+      }
+      @media (max-width: 1110px) {
+        .nv-footer .nv-info {
+          padding-inline: 4%;
+          gap: 4%;
+          grid-template-columns: 1.15fr 1fr 1fr;
+          font-size: 15px;
+        }
+        .nv-footer .nv-actions {
+          gap: 12px;
+        }
+        .nv-footer .nv-actions .nv-map {
+          padding-inline: 14px;
+        }
+      }
+      @media (max-width: 890px) {
+        .nv-footer .nv-info {
+          grid-template-columns: 1fr 1fr;
+          gap: 24px 8%;
+          padding: 35px 7% 10px;
+        }
+        .nv-footer .nv-visit {
+          grid-column: 1/-1;
+        }
+        .nv-footer .nv-address {
+          max-width: none;
+        }
+        .nv-footer .nv-bottom {
+          font-size: 13px;
+          padding-inline: 5%;
+        }
+        .nv-footer nav {
+          gap: 16px;
+        }
+      }
+      @media (max-width: 690px) {
+        .nv-footer .nv-info {
+          grid-template-columns: 1fr;
+          gap: 23px;
+          font-size: 16px;
+          padding-inline: 7%;
+        }
+        .nv-footer h3 {
+          margin: 0 0 9px;
+          font-size: 26px;
+        }
+        .nv-footer .nv-hours p {
+          padding: 3px 0;
+        }
+        .nv-footer .nv-event {
+          padding: 9px 0;
+        }
+        .nv-footer .nv-actions {
+          gap: 18px;
+          margin-top: 14px;
+        }
+        .nv-footer .nv-view {
+          aspect-ratio: 2.15;
+        }
+        .nv-footer .nv-hills {
+          object-fit: fill;
+        }
+        .nv-footer .nv-garden {
+          height: 63%;
+        }
+        .nv-footer .nv-name {
+          height: 47%;
+          bottom: 19%;
+        }
+        .nv-footer .nv-bottom {
+          flex-wrap: wrap;
+          gap: 16px;
+          padding: 15px 7% 22px;
+        }
+        .nv-footer nav {
+          order: -1;
+          width: 100%;
+          justify-content: space-between;
+        }
+        .nv-footer .nv-bottom button span {
+          display: none;
+        }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .nv-footer .nv-reveal .nv-name {
+          animation: nv-rise 1.15s cubic-bezier(0.2, 0.72, 0.32, 1) both;
+        }
+        .nv-footer .nv-reveal .nv-garden {
+          animation: nv-bloom 1.45s ease-out both;
+        }
+        @keyframes nv-rise {
+          from {
+            opacity: 0;
+            transform: translateY(38%);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+        @keyframes nv-bloom {
+          from {
+            transform: translateY(10%);
+          }
+          to {
+            transform: translateY(0);
+          }
+        }
+      }
+
+      .featured,
+      .houses {
+        min-height: auto;
+      }
+      .categories {
+        padding-block: clamp(36px, 4vw, 68px);
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        html {
+          scroll-behavior: smooth;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="contenido">
+      <section class="nativa-cover" id="inicio" aria-labelledby="titulo-portada">
+        <div class="nv-story">
+          <img
+            class="nv-logo"
+            alt="Nativa 360 Macrobiótica"
+            src="img/logos/nativa-horizontal-blanco.svg"
+            width="462"
+            height="124"
+          />
+          <h1 id="titulo-portada"><span>Tu bienestar</span> <em>comienza aquí.</em></h1>
+          <p>Suplementos, infusiones y cuidado personal en Pérez Zeledón.</p>
+          <div class="nv-buttons">
+            <a href="#productos"
+              >Explorá productos
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7" /></svg
+            ></a>
+            <a href="#visitanos"
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0Z" />
+                <circle cx="12" cy="10" r="2.8" /></svg
+              >Visitanos</a
+            >
+          </div>
+        </div>
+        <div class="nv-stage">
+          <img
+            class="nv-shot"
+            width="1672"
+            height="941"
+            fetchpriority="high"
+            decoding="async"
+            src="img/portada.webp"
+            alt="Magnesio y potasio, vinagre de manzana y ungüento de árnica y caléndula sobre una piedra azul."
+          />
+        </div>
+      </section>
+
+      <section
+        class="nv-showcase"
+        id="productos"
+        aria-roledescription="carrusel"
+        aria-label="Productos de Nativa 360"
+      >
+        <div
+          class="nv-viewport"
+          tabindex="0"
+          aria-label="Lámina del producto"
+          aria-describedby="nv-help"
+        >
+          <figure class="nv-scene nv-stage is-active">
+            <img
+              width="1672"
+              height="941"
+              src="img/carrusel/magnesio-y-potasio.webp"
+              alt="Magnesio y potasio de Total Natural. Frasco de 60 cápsulas. Cada cápsula contiene 36 mg de magnesio y 95 mg de potasio."
+            />
+          </figure>
+        </div>
+        <div class="nv-controls">
+          <button type="button" class="nv-btn nv-move nv-prev" aria-label="Producto anterior">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+          </button>
+          <div class="nv-dots" role="group" aria-label="Elegir producto"></div>
+          <span class="nv-current" aria-hidden="true">01 / 03</span>
+          <button type="button" class="nv-btn nv-move nv-next" aria-label="Producto siguiente">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+          </button>
+          <span class="nv-sep" aria-hidden="true"></span>
+          <button type="button" class="nv-btn nv-read" aria-haspopup="dialog">Ver datos</button>
+          <button type="button" class="nv-btn nv-zoom-btn" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="M16 16l4.5 4.5M11 8.2v5.6M8.2 11h5.6" /></svg
+            >Ampliar
+          </button>
+        </div>
+        <p id="nv-help" class="nv-sr">
+          Usá las flechas del teclado o deslizá hacia los lados para cambiar de producto.
+        </p>
+        <p id="nv-live" class="nv-sr" aria-live="polite" aria-atomic="true"></p>
+        <dialog class="nv-sheet nv-facts" aria-labelledby="nv-facts-title">
+          <button type="button" class="nv-close" aria-label="Cerrar datos">×</button>
+          <div class="nv-sheet-body">
+            <h2 id="nv-facts-title"></h2>
+            <p class="nv-brand"></p>
+            <dl></dl>
+          </div>
+        </dialog>
+        <dialog class="nv-sheet nv-zoom" aria-label="Lámina ampliada">
+          <button type="button" class="nv-close" aria-label="Cerrar lámina ampliada">×</button>
+          <div class="nv-pan"><img alt="" width="1672" height="941" /></div>
+          <p class="nv-hint">Deslizá para recorrer la lámina. Podés ampliar con dos dedos.</p>
+        </dialog>
+      </section>
+      <script src="assets/escena.js" defer></script>
+
+      <section id="productos-destacados" class="featured" aria-labelledby="featured-title">
+        <p class="kicker">Nativa 360</p>
+        <h2 id="featured-title" class="title">Productos <em>destacados</em></h2>
+        <div class="cards"></div>
+        <dialog aria-labelledby="product-name">
+          <button type="button" class="close" aria-label="Cerrar ficha">×</button>
+          <div class="details">
+            <img class="photo" alt="" />
+            <div class="info">
+              <div class="house"></div>
+              <h3 id="product-name"></h3>
+              <dl></dl>
+            </div>
+          </div>
+        </dialog>
+      </section>
+      <script>
+        (() => {
+          const products = window.NATIVA.productos;
+          const section = document.querySelector(".featured");
+          const dialog = section.querySelector("dialog");
+          const cards = section.querySelector(".cards");
+          function showDetails(product) {
+            dialog.querySelector(".photo").src = product.photo;
+            dialog.querySelector(".photo").alt = product.photoAlt;
+            dialog.querySelector(".house").textContent = product.supplier;
+            dialog.querySelector("h3").textContent = product.name;
+            const rows = [
+              ["Marca y presentación", product.brand + " · " + product.quantity],
+              ...product.facts,
+            ];
+            const list = dialog.querySelector("dl");
+            list.replaceChildren();
+            for (const [key, value] of rows) {
+              const term = document.createElement("dt");
+              term.textContent = key;
+              const description = document.createElement("dd");
+              description.textContent = value;
+              list.append(term, description);
+            }
+            dialog.showModal();
+          }
+          dialog.querySelector(".close").addEventListener("click", () => dialog.close());
+          dialog.addEventListener("click", (event) => {
+            if (event.target === dialog) dialog.close();
+          });
+          for (const product of products) {
+            const article = document.createElement("article");
+            article.className = "card";
+            article.innerHTML = `
+        <div class="product"><div class="pack ${product.id}"><img alt=""></div></div>
+        <div class="house">${product.supplier}</div>
+        <h3>${product.name}</h3>
+        <p class="brand">${product.brand} · ${product.type}</p>
+        <div class="action">
+          <span>${product.quantity}</span>
+          <button class="open" type="button" aria-haspopup="dialog" aria-label="Ver ficha de ${product.name}">
+            Ver ficha <span class="plus" aria-hidden="true"></span>
+          </button>
+        </div>`;
+            article.querySelector("img").src = product.pack;
+            article.querySelector(".open").addEventListener("click", () => showDetails(product));
+            cards.append(article);
+          }
+        })();
+      </script>
+      <section id="casas-comerciales" class="houses" aria-labelledby="houses-title">
+        <div class="bar">
+          <p class="eyebrow">Nativa 360 &nbsp; / &nbsp; Macrobiótica</p>
+          <button
+            type="button"
+            class="pause"
+            aria-pressed="false"
+            aria-label="Pausar el título"
+            title="Pausar el título"
+          ></button>
+        </div>
+        <h2 id="houses-title" class="title">
+          <span class="sr">Casas comerciales</span>
+          <span class="track" aria-hidden="true"
+            ><span><b>Casas</b> comerciales</span><span><b>Casas</b> comerciales</span
+            ><span><b>Casas</b> comerciales</span><span><b>Casas</b> comerciales</span></span
+          >
+        </h2>
+        <div class="cards">
+          <article class="card">
+            <div class="seal">
+              <img
+                src="img/logos/lab-phyto.webp"
+                alt="Logotipo de Laboratorios Phyto de Costa Rica"
+              />
+            </div>
+            <h3>Lab Phyto</h3>
+            <span class="sprout" aria-hidden="true"><i></i></span>
+          </article>
+          <article class="card">
+            <div class="seal">
+              <img src="img/logos/secreto-natural.webp" alt="Logotipo de Secreto Natural" />
+            </div>
+            <h3>Secreto Natural</h3>
+            <span class="sprout" aria-hidden="true"><i></i></span>
+          </article>
+          <article class="card">
+            <div class="seal">
+              <img src="img/logos/vida-maple.svg" alt="Logotipo de Distribuidora Vida Maple" />
+            </div>
+            <h3>Vida Maple</h3>
+            <span class="sprout" aria-hidden="true"><i></i></span>
+          </article>
+        </div>
+      </section>
+      <script>
+        (() => {
+          const section = document.querySelector(".houses");
+          const pause = section.querySelector(".pause");
+          pause.addEventListener("click", () => {
+            const paused = section.classList.toggle("paused");
+            pause.title = paused ? "Reanudar el título" : "Pausar el título";
+            pause.setAttribute("aria-pressed", String(paused));
+            pause.setAttribute("aria-label", pause.title);
+          });
+        })();
+      </script>
+      <section class="categories" id="categorias" aria-labelledby="categories-title">
+        <header>
+          <p class="leaf">Nativa 360</p>
+          <h2 id="categories-title">Explorá por <em>categoría</em></h2>
+        </header>
+        <div class="collection"></div>
+        <dialog aria-labelledby="category-name">
+          <button type="button" class="close" aria-label="Cerrar categoría">×</button>
+          <div class="selection">
+            <img alt="" />
+            <h3 id="category-name"></h3>
+          </div>
+          <p class="caption">Selección del catálogo</p>
+          <ul class="examples"></ul>
+        </dialog>
+      </section>
+      <script>
+        (() => {
+          const categories = window.NATIVA.categorias;
+          const root = document.getElementById("categorias");
+          const dialog = root.querySelector("dialog");
+          const list = root.querySelector(".examples");
+          function showCategory(category, button) {
+            dialog.style.setProperty(
+              "--paper",
+              getComputedStyle(button).getPropertyValue("--paper"),
+            );
+            dialog.querySelector("img").src = category.icon;
+            dialog.querySelector("h3").textContent = category.name;
+            list.replaceChildren();
+            for (const [name, detail] of category.items) {
+              const row = document.createElement("li");
+              const subline = document.createElement("span");
+              subline.textContent = detail;
+              row.append(name, subline);
+              list.append(row);
+            }
+            dialog.showModal();
+          }
+          for (const category of categories) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "tile";
+            button.setAttribute("aria-haspopup", "dialog");
+            button.innerHTML =
+              '<span class="art"><img alt=""></span><span class="name"></span><span class="arrow" aria-hidden="true">↗</span>';
+            button.querySelector("img").src = category.icon;
+            button.querySelector(".name").textContent = category.name;
+            button.addEventListener("click", () => showCategory(category, button));
+            root.querySelector(".collection").append(button);
+          }
+          dialog.querySelector(".close").addEventListener("click", () => dialog.close());
+          dialog.addEventListener("click", (event) => {
+            if (event.target === dialog) dialog.close();
+          });
+        })();
+      </script>
+    </main>
+    <footer class="nv-footer" id="visitanos" aria-label="Nativa 360 Macrobiótica">
+      <svg style="display: none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <symbol id="nv-arr" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" /></symbol>
+        <symbol id="nv-pin" viewBox="0 0 24 24">
+          <path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0Z" />
+          <circle cx="12" cy="10" r="2.8" />
+        </symbol>
+        <symbol id="nv-wa" viewBox="0 0 24 24">
+          <path d="M4 17a9.5 9.5 0 1 1 3 3L2 22Z" />
+          <path d="M8 7q-2 2 1 6t7 3l1-2-3-1.5-1 1q-2-1-3-3l1-1L9 7Z" stroke-width="1.3" />
+        </symbol>
+      </svg>
+      <div class="nv-info">
+        <section class="nv-visit">
+          <p class="nv-label">
+            <svg class="ico" aria-hidden="true"><use href="#nv-pin" /></svg>Pérez Zeledón · Costa
+            Rica
+          </p>
+          <h2>Vení a <em>visitarnos</em></h2>
+          <p class="nv-address" data-dato="direccion">
+            San Isidro de El General, Pérez Zeledón. Dirección exacta por confirmar.
+          </p>
+          <div class="nv-actions">
+            <button
+              class="nv-map"
+              data-info="Estamos confirmando la dirección y el punto exacto de la tienda. Cuando estén verificados, este botón abrirá la ruta en el mapa."
+            >
+              Cómo llegar <svg class="ico" aria-hidden="true"><use href="#nv-arr" /></svg>
+            </button>
+            <button
+              data-info="El número del sello es +506 6450 7142. El enlace se activará al confirmar el WhatsApp del local."
+            >
+              <svg class="ico" aria-hidden="true"><use href="#nv-wa" /></svg>WhatsApp
+            </button>
+          </div>
+        </section>
+        <section class="nv-hours">
+          <h3>Horario</h3>
+          <div data-dato="horario">
+            <p>Lunes a viernes <b>8 a. m. – 6 p. m.</b></p>
+            <p>Sábados <b>8 a. m. – 4 p. m.</b></p>
+            <p>Domingos <b>Cerrado</b></p>
+          </div>
+          <small class="nv-pending" data-dato="horario-nota">Horario por confirmar.</small>
+          <button
+            class="nv-call"
+            data-info="El teléfono figura en el sello de Nativa 360. La llamada se activará cuando la tienda confirme el número y el horario."
+          >
+            <svg class="ico" aria-hidden="true" viewBox="0 0 24 24">
+              <path d="m3 5 3-2 4 5-2 3q2 4 6 5l3-2 4 4-2 3C10 21 3 13 3 5Z" /></svg
+            ><span data-dato="telefono">+506 2101 5147</span>
+          </button>
+        </section>
+        <section>
+          <h3>Agenda en tienda</h3>
+          <button
+            class="nv-event"
+            data-info="Cuando se confirme una actividad, aquí verás la fecha, la hora y los detalles para participar."
+          >
+            <span>Eventos y talleres<small>Próximas fechas por anunciar</small></span
+            ><svg class="ico" aria-hidden="true"><use href="#nv-arr" /></svg>
+          </button>
+          <button
+            class="nv-event"
+            data-info="La próxima visita está por confirmar. Aquí encontrarás el nombre del profesional, la fecha y cómo reservar tu espacio."
+          >
+            <span>Visitas del doctor<small>Próxima visita por confirmar</small></span
+            ><svg class="ico" aria-hidden="true"><use href="#nv-arr" /></svg>
+          </button>
+        </section>
+      </div>
+      <div class="nv-view" aria-hidden="true">
+        <img class="nv-hills" alt="" src="img/valle-nativa.webp" />
+        <svg class="nv-name" viewBox="0 0 1000 180" preserveAspectRatio="none">
+          <text x="70" y="169" textLength="855" lengthAdjust="spacingAndGlyphs">Nativa 360</text>
+        </svg>
+        <img class="nv-garden" alt="" src="img/jardin-nativa.webp" />
+      </div>
+      <div class="nv-bottom">
+        <p>© 2026 Nativa 360 Macrobiótica</p>
+        <nav aria-label="Explorá Nativa 360">
+          <a href="#productos">Productos</a><a href="#productos-destacados">Destacados</a
+          ><a href="#casas-comerciales">Casas comerciales</a><a href="#categorias">Categorías</a>
+        </nav>
+        <button class="nv-top" aria-label="Volver arriba">
+          <span>Volver arriba</span
+          ><svg class="ico" aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M12 21V3m-8 8 8-8 8 8" />
+          </svg>
+        </button>
+      </div>
+      <dialog aria-labelledby="nv-title">
+        <div class="nv-label">Nativa 360 · Vista previa</div>
+        <h3 id="nv-title"></h3>
+        <p></p>
+        <form method="dialog"><button>Cerrar</button></form>
+      </dialog>
+    </footer>
+    <script>
+      (() => {
+        const f = document.querySelector(".nv-footer"),
+          modal = f.querySelector("dialog"),
+          scene = f.querySelector(".nv-view");
+        const observer = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((e) => e.isIntersecting)) {
+              scene.classList.add("nv-reveal");
+              observer.disconnect();
+            }
+          },
+          { threshold: 0.18 },
+        );
+        observer.observe(scene);
+        f.querySelectorAll("[data-info]").forEach((btn) =>
+          btn.addEventListener("click", () => {
+            modal.querySelector("h3").textContent =
+              btn.querySelector("span")?.firstChild.textContent || btn.textContent;
+            modal.querySelector("p").textContent = btn.dataset.info;
+            modal.showModal();
+          }),
+        );
+        const C = window.NATIVA.contacto;
+        const bind = (k, fn) => {
+          const el = f.querySelector('[data-dato="' + k + '"]');
+          if (el) fn(el);
+        };
+        bind("direccion", (el) => (el.textContent = C.direccion.visible));
+        bind("telefono", (el) => (el.textContent = C.telefono.visible));
+        bind("horario", (el) => {
+          el.replaceChildren(
+            ...C.horario.filas.map(([d, h]) => {
+              const p = document.createElement("p"),
+                b = document.createElement("b");
+              b.textContent = h;
+              p.append(d + " ", b);
+              return p;
+            }),
+          );
+        });
+        bind("horario-nota", (el) => {
+          el.hidden = C.horario.confirmado;
+        });
+        f.querySelector(".nv-top").onclick = () => {
+          window.scrollTo({
+            top: 0,
+            behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+          });
+        };
+      })();
+    </script>
+  </body>
+</html>
