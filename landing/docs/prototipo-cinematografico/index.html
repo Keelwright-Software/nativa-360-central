@@ -32,22 +32,27 @@
       }
 
       .featured,
-      .featured * {
+      .featured *,
+      .houses,
+      .houses * {
         box-sizing: border-box;
       }
 
-      .featured button {
+      .featured button,
+      .houses button {
         font: inherit;
         cursor: pointer;
         color: inherit;
         border: 0;
         background: none;
       }
-      .featured button:focus-visible {
+      .featured button:focus-visible,
+      .houses button:focus-visible {
         outline: 3px solid #075c86;
         outline-offset: 5px;
       }
-      .featured {
+      .featured,
+      .houses {
         --mint: #087266;
         --ink: #082f40;
         --paper: #faf9f3;
@@ -495,43 +500,6 @@
         }
       }
 
-      .houses,
-      .houses * {
-        box-sizing: border-box;
-      }
-
-      .houses button {
-        font: inherit;
-        cursor: pointer;
-        color: inherit;
-        border: 0;
-        background: none;
-      }
-      .houses button:focus-visible {
-        outline: 3px solid #075c86;
-        outline-offset: 5px;
-      }
-      .houses {
-        --mint: #087266;
-        --ink: #082f40;
-        --paper: #faf9f3;
-        color: var(--ink);
-        font-family: "Segoe UI", "Satoshi", Arial, sans-serif;
-        --serif: "Bodoni MT", "Bodoni Moda", Georgia, serif;
-        --width: min(88vw, 1210px);
-        position: relative;
-        isolation: isolate;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        min-height: min(100svh, 870px);
-        overflow: hidden;
-        background:
-          radial-gradient(ellipse 55% 51% at 0 48%, #bcefe765, transparent),
-          radial-gradient(ellipse 57% 57% at 100% 52%, #b9e6fa75, transparent),
-          linear-gradient(var(--paper), #f5fbf9 48%, var(--paper));
-        padding: clamp(40px, 4vw, 72px) 0 clamp(58px, 6vw, 96px);
-      }
       .houses .bar {
         width: var(--width);
         margin: 0 auto;
@@ -1666,7 +1634,7 @@
         <dialog class="nv-sheet nv-facts" aria-labelledby="nv-facts-title">
           <button type="button" class="nv-close" aria-label="Cerrar datos">×</button>
           <div class="nv-sheet-body">
-            <h2 id="nv-facts-title"></h2>
+            <h2 id="nv-facts-title">Datos del producto</h2>
             <p class="nv-brand"></p>
             <dl></dl>
           </div>
@@ -1689,7 +1657,7 @@
             <img class="photo" alt="" />
             <div class="info">
               <div class="house"></div>
-              <h3 id="product-name"></h3>
+              <h3 id="product-name">Ficha del producto</h3>
               <dl></dl>
             </div>
           </div>
@@ -1728,19 +1696,36 @@
           for (const product of products) {
             const article = document.createElement("article");
             article.className = "card";
-            article.innerHTML = `
-        <div class="product"><div class="pack ${product.id}"><img alt=""></div></div>
-        <div class="house">${product.supplier}</div>
-        <h3>${product.name}</h3>
-        <p class="brand">${product.brand} · ${product.type}</p>
-        <div class="action">
-          <span>${product.quantity}</span>
-          <button class="open" type="button" aria-haspopup="dialog" aria-label="Ver ficha de ${product.name}">
-            Ver ficha <span class="plus" aria-hidden="true"></span>
-          </button>
-        </div>`;
-            article.querySelector("img").src = product.pack;
-            article.querySelector(".open").addEventListener("click", () => showDetails(product));
+            const el = (tag, className, text) => {
+              const node = document.createElement(tag);
+              if (className) node.className = className;
+              if (text) node.textContent = text;
+              return node;
+            };
+            const pack = el("div", "pack " + product.id);
+            const image = el("img");
+            image.alt = "";
+            image.src = product.pack;
+            pack.append(image);
+            const frame = el("div", "product");
+            frame.append(pack);
+            const open = el("button", "open", "Ver ficha ");
+            open.type = "button";
+            open.setAttribute("aria-haspopup", "dialog");
+            open.setAttribute("aria-label", "Ver ficha de " + product.name);
+            const plus = el("span", "plus");
+            plus.setAttribute("aria-hidden", "true");
+            open.append(plus);
+            open.addEventListener("click", () => showDetails(product));
+            const action = el("div", "action");
+            action.append(el("span", "", product.quantity), open);
+            article.append(
+              frame,
+              el("div", "house", product.supplier),
+              el("h3", "", product.name),
+              el("p", "brand", product.brand + " · " + product.type),
+              action,
+            );
             cards.append(article);
           }
         })();
@@ -1812,7 +1797,7 @@
           <button type="button" class="close" aria-label="Cerrar categoría">×</button>
           <div class="selection">
             <img alt="" />
-            <h3 id="category-name"></h3>
+            <h3 id="category-name">Categoría</h3>
           </div>
           <p class="caption">Selección del catálogo</p>
           <ul class="examples"></ul>
@@ -1953,7 +1938,7 @@
       </div>
       <dialog aria-labelledby="nv-title">
         <div class="nv-label">Nativa 360 · Vista previa</div>
-        <h3 id="nv-title"></h3>
+        <h3 id="nv-title">Vista previa</h3>
         <p></p>
         <form method="dialog"><button>Cerrar</button></form>
       </dialog>

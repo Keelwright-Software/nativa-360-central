@@ -212,8 +212,7 @@
     v.addEventListener("ended", () => {
       v.currentTime = 0;
       v.classList.remove("is-seam");
-      const p = v.play();
-      if (p && p.catch) p.catch(() => {});
+      v.play().catch(() => {});
     });
     stage.append(v);
     return v;
@@ -234,8 +233,7 @@
   function playIfAllowed(v, should) {
     if (!v || !v.isConnected) return;
     if (should) {
-      const p = v.play();
-      if (p && p.catch) p.catch(() => {}); // reproducción bloqueada: queda el PNG
+      v.play().catch(() => {}); // reproducción bloqueada: queda la imagen fija
     } else if (!v.paused) v.pause();
   }
 
@@ -332,7 +330,7 @@
       t = setTimeout(fit, 80);
     });
     fit();
-    if (document.fonts) document.fonts.ready.then(fit);
+    if (document.fonts) document.fonts.ready.then(fit).catch(() => {});
   }
 
   /* ── Carrusel ── */
@@ -482,18 +480,16 @@
       if (b.intro && !userPaused) {
         b.fig.classList.add("is-intro");
         b.intro.currentTime = 0;
-        const p = b.intro.play();
         b.intro.classList.add("is-playing");
         b.intro.onended = () => {
           b.intro.classList.remove("is-playing");
           b.fig.classList.remove("is-intro");
           s.update();
         };
-        if (p && p.catch)
-          p.catch(() => {
-            b.intro.classList.remove("is-playing");
-            fallback();
-          });
+        b.intro.play().catch(() => {
+          b.intro.classList.remove("is-playing");
+          fallback();
+        });
       } else fallback();
     }
 
