@@ -14,6 +14,9 @@ RUN npm run build
 FROM node:26-alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
+# La imagen base todavía trae busybox 1.38.0-r9 (SNYK-ALPINE325-BUSYBOX-24543456,
+# corregida en r12). Se puede quitar cuando node:26-alpine la incluya.
+RUN apk upgrade --no-cache busybox busybox-binsh ssl_client
 COPY package.json package-lock.json .npmrc ./
 # Alpine: muchos menos paquetes de sistema que Debian (Snyk container).
 # npm, corepack y yarn no se usan en runtime (CMD es node) y traen sus

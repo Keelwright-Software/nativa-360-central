@@ -87,7 +87,8 @@
     "Gabarito",
     "doppler",
     "keelwright",
-    "redespliega"
+    "redespliega",
+    "binsh"
   ],
   "ignorePaths": [
     "node_modules",
