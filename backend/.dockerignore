@@ -10,6 +10,5 @@ test
 *.md
 .env
 .env.*
-!.env.example
 *.log
 npm-debug.log*

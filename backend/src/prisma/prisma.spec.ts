@@ -41,7 +41,7 @@ function configure(jwksUrl: string | undefined): void {
 const DERIVED_JWKS = "https://ref.supabase.example/auth/v1/.well-known/jwks.json";
 
 describe("createDb", () => {
-  it("derives the JWKS from SUPABASE_URL when the variable is empty, as in .env.example", async () => {
+  it("derives the JWKS from SUPABASE_URL when the variable is empty", async () => {
     configure("");
 
     await createDb();

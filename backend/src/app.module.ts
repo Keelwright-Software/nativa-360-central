@@ -14,6 +14,8 @@ import { SupabaseModule } from "./supabase/supabase.module.js";
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
+      // Doppler injects the variables: no .env file is read.
+      ignoreEnvFile: true,
       validationSchema: envValidationSchema,
     }),
     AppCacheModule,

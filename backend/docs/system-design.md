@@ -157,7 +157,9 @@ only the error codes it can really answer, with an example and the
 - **Validation:** every body, query and parameter goes through a Zod schema.
 - **Audit trail:** administrative operations store `usuario_id` and date
   (inventory, order statuses, prices).
-- **Secrets:** only in environment variables (`.env`, Render). Never in code.
+- **Secrets:** stored in Doppler (project `nativa-360-backend`) and exposed as
+  environment variables: `doppler run` injects them locally and the Doppler
+  sync copies them to Render. Never in code or in `.env` files.
 - **CORS:** only the origins in `ALLOWED_ORIGINS`.
 
 ## Performance and availability

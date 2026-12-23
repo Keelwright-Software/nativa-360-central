@@ -34,6 +34,8 @@ configuración) está en [`AGENTS.md`](AGENTS.md); la fórmula del PR score en
 
 - **Node.js >= 20.9.0** (lo piden los 4 `package.json`; probado con Node 24)
   y npm.
+- [CLI de Doppler](https://docs.doppler.com/docs/install-cli) con acceso al
+  workplace `keelwright`: de ahí salen las variables del backend.
 - Git. En **Windows**, el repo tiene que quedar con saltos de línea LF: si
   Git convierte a CRLF, `npm run format:check` falla en todos los archivos.
 
@@ -72,16 +74,24 @@ Necesitás unos 2 GB libres para los 4 `node_modules`.
 
 ### 3. Variables de entorno
 
+El backend no usa `.env`: `doppler run` le inyecta las variables desde
+Doppler (detalle en [`backend/README.md`](backend/README.md#variables-de-entorno)).
+
 ```bash
-cp backend/.env.example backend/.env
+doppler login                                    # una vez por máquina
+(cd backend && doppler setup --no-interactive)   # una vez por clon
+```
+
+Los frontends usan `.env.local`:
+
+```bash
 cp admin/.env.local.example admin/.env.local
 cp e-com/.env.local.example e-com/.env.local
 cp landing/.env.local.example landing/.env.local
 ```
 
-Con los valores de ejemplo los 4 proyectos levantan: todavía no hay proyecto
-de Supabase real, y las variables de Supabase, base de datos y Redis son
-opcionales por ahora. Los `.env` están en `.gitignore`: nunca los commitees.
+Con los valores de ejemplo los frontends levantan. Los `.env.local` están en
+`.gitignore`: nunca los commitees.
 
 ### 4. Levantar los proyectos
 
@@ -96,8 +106,8 @@ frontend en su propio puerto:
 | `e-com`   | `npm run dev -- -p 3002`       | http://localhost:3002                                     |
 | `landing` | `npm run dev -- -p 3003`       | http://localhost:3003                                     |
 
-Si un frontend va a llamar al backend, agregá su origen a `ALLOWED_ORIGINS`
-en `backend/.env` (por ejemplo
+Si un frontend va a llamar al backend, su origen tiene que estar en
+`ALLOWED_ORIGINS`, en la config `dev` de Doppler (por ejemplo
 `http://localhost:3001,http://localhost:3002,http://localhost:3003`).
 
 `next dev` agrega un bloque de reglas para agentes al `AGENTS.md` de cada

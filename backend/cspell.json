@@ -84,7 +84,10 @@
     "commitean",
     "mapbox",
     "snyk",
-    "Gabarito"
+    "Gabarito",
+    "doppler",
+    "keelwright",
+    "redespliega"
   ],
   "ignorePaths": [
     "node_modules",

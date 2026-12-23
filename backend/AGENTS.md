@@ -65,31 +65,33 @@ documentación OpenAPI con `z.toJSONSchema(..., { target: "openapi-3.0" })`.
 
 ## Base de datos
 
-- El proyecto de Supabase de desarrollo es `nativa-360-develop`. Cada persona
-  carga sus credenciales en `.env` (ver `.env.example`): `DATABASE_URL` es la
-  del **Session pooler** (puerto 5432), nunca la del puerto 6543.
+- El proyecto de Supabase de desarrollo es `nativa-360-develop`. Las
+  credenciales salen de Doppler, sin archivos `.env` (ver "Variables de
+  entorno" en `README.md`): `DATABASE_URL` es la del **Session pooler**
+  (puerto 5432), nunca la del puerto 6543.
 - Flujo para cambiar tablas: editar `src/prisma/contract.prisma` →
   `npm run contract:emit` → `npm run migration:plan -- --name <cambio>` →
   `npm run db:migrate`. Se commitean `contract.json`, `contract.d.ts` y la
   carpeta `migrations/`.
 - Las tablas tienen RLS. Las rutas públicas leen con `PrismaService.forAnon()`,
   así que cada tabla pública necesita su política `policy_select` para `anon`.
-- `npx prisma db verify` marca diferencias en los esquemas internos de
-  Supabase (`storage`, `iceberg_*`): la extensión de Prisma conoce una versión
-  anterior. No son de nuestras tablas y no bloquean las consultas.
+- `doppler run -- npx prisma db verify` marca diferencias en los esquemas
+  internos de Supabase (`storage`, `iceberg_*`): la extensión de Prisma conoce
+  una versión anterior. No son de nuestras tablas y no bloquean las consultas.
 
 ## TODO — antes de construir features reales
 
 - [x] Crear el proyecto de Supabase de desarrollo (`nativa-360-develop`).
 - [ ] Crear el proyecto de producción y cargar `DATABASE_URL`,
-      `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` en
-      las env vars de los servicios de Render (develop y producción).
+      `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` en la
+      config `prd` de Doppler, y recién ahí crear su sync con el servicio de
+      producción de Render (`stg` ya sincroniza con develop).
       `SUPABASE_JWKS_URL` es opcional (se deriva de `SUPABASE_URL` si no se
       setea).
 - [ ] Modelar el resto de `src/prisma/contract.prisma` (ya está `business`):
       cada HU agrega sus tablas con su migración.
 - [ ] Decidir si Redis es necesario ahora o si memoria alcanza por un tiempo;
-      si se provisiona, setear `REDIS_URL`.
+      si se provisiona, setear `REDIS_URL` en Doppler.
 - [ ] Crear el repo remoto en GitHub y cargar los secrets que ya esperan los
       workflows: `RENDER_DEPLOY_HOOK_URL_PRODUCTION`,
       `RENDER_DEPLOY_HOOK_URL_DEVELOP` (Settings → Secrets), y

@@ -1,0 +1,4 @@
+# Proyecto y config de Doppler para desarrollo local (`doppler setup`).
+setup:
+  - project: nativa-360-backend
+    config: dev
