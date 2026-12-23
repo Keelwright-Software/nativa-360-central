@@ -2,7 +2,7 @@ import Joi from "joi";
 
 // Todo opcional a propósito: hoy el repo es scaffolding sin proyecto
 // Supabase/Redis real conectado (ver AGENTS.md TODO) — la app debe poder
-// levantar sin estas variables.
+// levantar sin estas variables. Los valores viven en Doppler (ver README.md).
 export const envValidationSchema = Joi.object({
   NODE_ENV: Joi.string().valid("development", "production", "test").default("development"),
   PORT: Joi.number().default(3000),

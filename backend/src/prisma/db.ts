@@ -1,4 +1,3 @@
-import "dotenv/config";
 import { supabase } from "@prisma/orm-extension-supabase/runtime";
 import type { Contract } from "./contract.d.ts";
 import contractJson from "./contract.json" with { type: "json" };
@@ -17,7 +16,7 @@ export function createDb(): ReturnType<typeof supabase<Contract>> {
       "Prisma/Supabase no están configurados todavía — falta DATABASE_URL y/o SUPABASE_URL. Ver AGENTS.md.",
     );
   }
-  // .env.example leaves it empty on purpose: empty also counts as "not
+  // The variable is optional in Doppler: empty also counts as "not
   // configured" and is derived from SUPABASE_URL (with `??` it stayed "" and failed).
   const configuredJwksUrl = process.env.SUPABASE_JWKS_URL?.trim() ?? "";
   const jwksUrl =

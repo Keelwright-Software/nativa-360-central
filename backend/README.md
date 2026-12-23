@@ -5,12 +5,15 @@ TODO de configuración pendiente.
 
 ## Empezar
 
-Requisitos: Node.js >= 20.9.0 y el central clonado según su
+Requisitos: Node.js >= 20.9.0, la
+[CLI de Doppler](https://docs.doppler.com/docs/install-cli) con acceso al
+workplace `keelwright`, y el central clonado según su
 [`README.md`](../README.md#setup-local) (hooks y saltos de línea LF).
 
 ```bash
 npm ci
-cp .env.example .env
+doppler login                    # una vez por máquina
+doppler setup --no-interactive   # una vez por clon (usa doppler.yaml)
 npm run start:dev
 ```
 
@@ -18,9 +21,35 @@ Abrí [http://localhost:3000](http://localhost:3000) (hello world),
 [http://localhost:3000/health](http://localhost:3000/health) y
 [http://localhost:3000/docs](http://localhost:3000/docs) (Swagger).
 
-Todas las variables de `.env` son opcionales por ahora
-(`src/config/env.validation.ts`): con los valores de ejemplo la app levanta
-sin Supabase ni Redis. Si un frontend local va a llamar a la API, su origen
+### Variables de entorno
+
+No se usan archivos `.env`: los valores viven en Doppler, proyecto
+`nativa-360-backend`. Los scripts `start`, `start:dev`, `start:debug` y
+`db:migrate` corren con `doppler run`, que los inyecta en el proceso. Para
+cualquier otro comando que los necesite: `doppler run -- <comando>`.
+
+| Config | Dónde se usa                                           |
+| ------ | ------------------------------------------------------ |
+| `dev`  | Desarrollo local                                       |
+| `stg`  | Render `nativa-360-backend-develop` (sync automático)  |
+| `prd`  | Producción (vacía: todavía no está conectada a Render) |
+
+El sync actualiza las variables en Render, pero no redespliega: el servicio
+las toma en el siguiente deploy. No las edites en Render, porque el sync las
+pisa.
+
+| Variable                            | Para qué                                         |
+| ----------------------------------- | ------------------------------------------------ |
+| `PORT`, `NODE_ENV`                  | Puerto (3000 por defecto) y entorno              |
+| `DATABASE_URL`                      | Postgres de Supabase, **Session pooler** (5432)  |
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | API del proyecto de Supabase                     |
+| `SUPABASE_SERVICE_ROLE_KEY`         | Clave de servidor de Supabase                    |
+| `SUPABASE_JWKS_URL`                 | Opcional: si falta, se deriva de `SUPABASE_URL`  |
+| `REDIS_URL`                         | Opcional: si falta, el cache usa memoria         |
+| `ALLOWED_ORIGINS`                   | Orígenes permitidos por CORS, separados por coma |
+
+Todas son opcionales para arrancar (`src/config/env.validation.ts`), así que
+los tests, el build y el CI no necesitan Doppler. Si un frontend local va a llamar a la API, su origen
 tiene que estar en `ALLOWED_ORIGINS` (por ejemplo
 `http://localhost:3001,http://localhost:3002,http://localhost:3003`).
 

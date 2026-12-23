@@ -211,6 +211,10 @@ git subtree pull --prefix=admin https://github.com/Keelwright-Software/nativa-36
   `VERCEL_TOKEN`, `VERCEL_ORG_ID` y `VERCEL_PROJECT_ID` (mismos para Preview y
   Production: el ambiente lo decide el `--target` que manda `ci-cd.yml`, no
   el proyecto).
+- Doppler: proyecto `nativa-360-backend` en el workplace `keelwright`. La
+  config `dev` es para desarrollo local y `stg` se sincroniza con
+  `nativa-360-backend-develop`, sin redeploy automático. `prd` está vacía: no
+  la conectes a producción hasta cargarla.
 - Render: dos servicios Docker (`nativa-360-backend-develop` y
   `nativa-360-backend-production`) con la rama `main` configurada y
   `autoDeploy` apagado — el deploy solo lo dispara el Deploy Hook desde
