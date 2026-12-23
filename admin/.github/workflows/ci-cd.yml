@@ -114,6 +114,22 @@ jobs:
           url=$(vercel deploy --prebuilt --target="$VERCEL_TARGET" --token="$VERCEL_TOKEN")
           echo "url=$url" >> "$GITHUB_OUTPUT"
 
+      # Preview genera una URL distinta por deploy; el alias fijo de stage es
+      # el origen que el backend develop acepta en ALLOWED_ORIGINS.
+      - name: Point stage alias to this preview
+        if: steps.secrets_check.outputs.missing == '0' && env.VERCEL_TARGET == 'preview'
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+        run: vercel alias set "$URL" nativa-360-admin-stg.vercel.app --token="$VERCEL_TOKEN"
+
+      # El deploy puede quedar "Ready" sirviendo 404 (p. ej. framework mal
+      # detectado): se pide la home a través de la Deployment Protection.
+      - name: Smoke test deployment
+        if: steps.secrets_check.outputs.missing == '0'
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+        run: vercel curl / --deployment "$URL" --token="$VERCEL_TOKEN" -- --fail --silent --show-error --output /dev/null
+
       - name: Summary
         if: steps.secrets_check.outputs.missing == '0'
         env:

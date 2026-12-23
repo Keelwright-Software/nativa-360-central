@@ -134,9 +134,17 @@ este archivo, en la raíz del central:
 
 | Valor  | Vercel (admin, e-com, landing) | Render (backend)   |
 | ------ | ------------------------------ | ------------------ |
-| `dev`  | Preview                        | servicio `develop` |
+| `dev`  | Preview (stage)                | servicio `develop` |
 | `prod` | Production                     | producción         |
 
+- Stage: cada deploy a Preview tiene URL propia, así que `ci-cd.yml` le
+  apunta el alias fijo `<proyecto-vercel>-stg.vercel.app` (por ejemplo
+  `nativa-360-admin-stg.vercel.app`). Esos alias son los orígenes que el
+  backend `develop` acepta en `ALLOWED_ORIGINS`. Están detrás de la Vercel
+  Authentication: hay que entrar con una cuenta del equipo.
+- Los frontends declaran `"framework": "nextjs"` en su `vercel.json`: sin eso
+  `vercel build` solo sube `public/` y el deploy responde 404. Después de
+  desplegar, `ci-cd.yml` hace un smoke test de la home con `vercel curl`.
 - Cada merge a `main` despliega los proyectos cuyo código cambió al ambiente
   que diga su flag.
 - **Cambiar un flag es un PR** (pasa por los mismos gates y queda en el
@@ -198,8 +206,17 @@ git subtree pull --prefix=admin https://github.com/Keelwright-Software/nativa-36
   Analysis y guardar su project key en la variable `SONAR_PROJECT_KEY`.
 - Snyk: secret `SNYK_TOKEN` y variable `SNYK_ENABLED=true`. Para que corra en
   los PRs de Dependabot, `SNYK_TOKEN` también va como Dependabot secret.
-- Render: los servicios develop y producción del backend tienen que tener
-  configurada la rama `main`.
+- Vercel: un proyecto por frontend (`nativa-360-admin`, `nativa-360-e-com`,
+  `nativa-360-landing`). En cada repo individual van los secrets
+  `VERCEL_TOKEN`, `VERCEL_ORG_ID` y `VERCEL_PROJECT_ID` (mismos para Preview y
+  Production: el ambiente lo decide el `--target` que manda `ci-cd.yml`, no
+  el proyecto).
+- Render: dos servicios Docker (`nativa-360-backend-develop` y
+  `nativa-360-backend-production`) con la rama `main` configurada y
+  `autoDeploy` apagado — el deploy solo lo dispara el Deploy Hook desde
+  `ci.yml`, después de los checks. En `nativa-360-backend` van los secrets
+  `RENDER_DEPLOY_HOOK_URL_DEVELOP` y `RENDER_DEPLOY_HOOK_URL_PRODUCTION`
+  (Render Dashboard → servicio → Settings → Deploy Hook).
 - Protección de `main`: PR obligatorio, squash, checks requeridos **CI ok** y
   **PR score**.
 - Una vez por clon: `git config core.hooksPath .githooks`.
