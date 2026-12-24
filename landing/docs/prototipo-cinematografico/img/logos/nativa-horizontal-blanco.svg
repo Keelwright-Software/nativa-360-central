@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 462 124" fill="#fff" role="img" aria-label="Nativa 360 Macrobiótica">
+<title>Nativa 360 Macrobiótica</title>
+<g transform="translate(-91.2 -17) scale(.233)">
+<path d="M730 98A242 242 0 1 0 897 369C870 564 637 669 480 533C301 385 433 12 730 98ZM545 137Q663 40 808 157Q677 71 545 137ZM476 212Q423 311 477 436Q405 323 476 212ZM852 241L867 233Q925 355 831 472Q902 347 852 241Z"/>
+<circle cx="840" cy="196" r="26"/>
+<path d="M532 149C551 186 598 186 626 229Q666 278 636 394C633 340 554 342 524 271Q501 220 532 149ZM539 182C562 259 631 279 635 371C639 291 576 249 539 182ZM660 325Q666 242 764 220C759 262 762 308 716 332C690 346 669 342 652 364Q675 301 723 261Q682 285 660 325Z" fill-rule="evenodd"/>
+<path d="M629 384C538 352 449 401 541 449C614 486 742 493 831 422C783 611 532 605 488 427C474 363 562 351 629 384ZM593 453Q693 330 812 397Q702 350 615 457ZM631 460Q712 362 818 415Q727 381 658 462ZM675 463Q743 397 807 425Q756 412 707 461ZM729 457Q767 432 795 434Q768 448 729 457Z"/>
+<g transform="rotate(24 565 422)"><ellipse cx="554" cy="412" rx="10" ry="7"/><ellipse cx="584" cy="411" rx="11" ry="8"/><ellipse cx="544" cy="432" rx="10" ry="7"/><ellipse cx="577" cy="433" rx="11" ry="8"/></g>
+</g>
+<g stroke="#fff" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<path d="M136 78V26L175 78V26M220 78V60A18 18 0 1 0 202 78A18 18 0 0 0 220 60M226 42H244M235 26V69Q235 78 244 78M254 42V78M264 42L279.5 78L295 42M336 78V60A18 18 0 1 0 318 78A18 18 0 0 0 336 60" transform="translate(18 -2) scale(.876 1)"/>
+</g>
+<circle cx="240.5" cy="27" r="3.4"/>
+<g transform="translate(330 29) scale(.935 .95)" fill="none" stroke="#fff" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M2 10C4-3 36-4 36 11Q36 22 18 22H12H18Q37 22 37 34C37 49 4 50 1 35M84 8C78-5 49-4 49 23Q49 45 68 45C94 45 94 16 68 16Q53 16 49 29"/>
+<ellipse cx="116" cy="22.5" rx="19.5" ry="22.5"/>
+</g>
+<path d="M136 96H200M382 96H454" stroke="#fff" stroke-width="1.6"/>
+<circle cx="136" cy="96" r="3.4"/><circle cx="454" cy="96" r="3.4"/>
+<text x="295" y="102" font-family="Arial,sans-serif" font-size="17" text-anchor="middle" letter-spacing="2.3" textLength="162" lengthAdjust="spacingAndGlyphs">MACROBIÓTICA</text>
+</svg>
+

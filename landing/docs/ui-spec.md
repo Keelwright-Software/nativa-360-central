@@ -20,6 +20,32 @@ HU-16 to HU-21 with example data; the "Ver tienda" buttons open the
   (`e-com/docs/prototype/img/`); replace them with the store's own photos. The
   credits are in the online store footer. Dates are relative to today.
 
+### Cinematic direction (proposal)
+
+A second prototype,
+[`prototipo-cinematografico/index.html`](prototipo-cinematografico/index.html),
+explores a richer visual direction with the store's own product photos. It
+does not replace the prototype above: it covers the introduction, a product
+carousel, featured products, suppliers, categories and the visit details,
+but not HU-18 to HU-21 (social media, online store button, doctor visits,
+promotions and events). It also departs from the visual identity below:
+Bodoni Moda for headings, Satoshi for text and an ivory background. If the
+team adopts it, this spec is updated first.
+
+- Serve it over HTTP (for example `python -m http.server` from the repo
+  root); opened as a local file, some browsers block its masks and dialogs.
+- The cover and each carousel slide have a short looping video
+  (`prototipo-cinematografico/videos/`) over a still image of the same
+  size. Ambient motion runs only on the visible scene, pauses with the
+  page's pause button and is off with `prefers-reduced-motion` or data
+  saver, leaving the still image.
+- Shared data lives in `prototipo-cinematografico/assets/datos.js`. Phone,
+  WhatsApp, address and opening hours are marked `confirmado: false` and
+  their links stay inactive until the store confirms them.
+- The product photos and videos are AI-generated from the real packaging;
+  the Lab Phyto, Secreto Natural and Nativa 360 logos are redrawn from the
+  catalogs. Category examples come from the supplier catalogs.
+
 ## Visual identity
 
 Shared by `landing`, `e-com` and `admin`: customers must feel it is the same

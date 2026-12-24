@@ -1,0 +1,998 @@
+/* Nativa 360 · Portada y carrusel cinematográfico
+   Movimiento ambiental con capas de luz enmascaradas sobre los PNG originales.
+   El ambiente nunca deforma, desplaza ni amplía la fotografía: solo suma reflejos
+   en las zonas libres (fondo, piedra, agua). La única excepción es la llegada de
+   una lámina, que entra con un asentamiento breve y uniforme, sin deformar. */
+
+:root {
+  --nv-ink: #082f40;
+  --nv-pine: #087266;
+  --nv-paper: #faf9f3;
+  --nv-navy: #00235a;
+  --nv-mint: #9cf1d9;
+  --nv-serif: "Bodoni MT", "Bodoni Moda", Georgia, serif;
+  --nv-sans: "Segoe UI", "Satoshi", Arial, sans-serif;
+  --nv-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --nv-inout: cubic-bezier(0.645, 0.045, 0.355, 1);
+}
+
+.nv-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ───────── Capas ambientales compartidas ───────── */
+.nv-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.nv-stage > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.nv-amb {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  -webkit-mask: var(--mask) center/100% 100% no-repeat;
+  mask: var(--mask) center/100% 100% no-repeat;
+}
+.nv-amb.is-light {
+  mix-blend-mode: screen;
+}
+.nv-amb > i {
+  position: absolute;
+  display: block;
+  will-change: transform, opacity;
+  animation-play-state: paused !important;
+}
+.is-live .is-active .nv-amb > i,
+.is-live.is-active .nv-amb > i {
+  animation-play-state: running !important;
+}
+
+/* Haz de luz turquesa que cruza el fondo */
+.amb-beam > i {
+  inset: -10% -45%;
+  opacity: 0.34;
+  background: linear-gradient(
+    112deg,
+    transparent 38%,
+    rgba(110, 236, 228, 0.3) 45%,
+    rgba(214, 255, 250, 0.62) 49.5%,
+    rgba(110, 236, 228, 0.3) 54%,
+    transparent 61%
+  );
+  animation: nv-beam 15s var(--nv-inout) infinite alternate;
+}
+@keyframes nv-beam {
+  from {
+    transform: translate3d(-14%, 0, 0);
+  }
+  to {
+    transform: translate3d(14%, 0, 0);
+  }
+}
+
+/* Reflejo que recorre la piedra */
+.amb-stone > i {
+  inset: 0 -60%;
+  opacity: 0.5;
+  background: linear-gradient(
+    98deg,
+    transparent 42%,
+    rgba(140, 232, 255, 0.38) 48%,
+    rgba(255, 255, 255, 0.5) 50%,
+    rgba(140, 232, 255, 0.38) 52%,
+    transparent 58%
+  );
+  animation: nv-sweep 11s var(--nv-inout) infinite alternate;
+}
+@keyframes nv-sweep {
+  from {
+    transform: translate3d(-22%, 0, 0);
+  }
+  to {
+    transform: translate3d(22%, 0, 0);
+  }
+}
+
+/* Hojas: copia recortada de la misma foto que oscila menos de medio grado
+   desde la rama. Solo afecta el borde superior derecho. */
+.amb-leaves > i {
+  inset: 0;
+  background: var(--photo) center/100% 100% no-repeat;
+  transform-origin: 100% 26%;
+  animation: nv-breeze 6.5s ease-in-out infinite alternate;
+}
+@keyframes nv-breeze {
+  0% {
+    transform: rotate(-0.32deg);
+  }
+  55% {
+    transform: rotate(0.22deg);
+  }
+  100% {
+    transform: rotate(0.38deg) translate3d(0, 0.15%, 0);
+  }
+}
+
+/* Agua: dos tramas de cáusticos que se cruzan a ritmo distinto */
+.amb-water > i {
+  left: 0;
+  top: 0;
+  width: 200%;
+  height: 100%;
+  opacity: 0.55;
+  background:
+    radial-gradient(ellipse 36% 15% at 30% 38%, var(--tint), transparent 70%),
+    radial-gradient(ellipse 22% 10% at 74% 70%, var(--tint), transparent 72%),
+    radial-gradient(ellipse 16% 8% at 58% 18%, var(--tint), transparent 72%);
+  background-size: 5% 22%;
+  animation: nv-drift 18s linear infinite;
+}
+.amb-water > i + i {
+  opacity: 0.4;
+  background-size: 4% 31%;
+  animation: nv-drift-back 23s linear infinite;
+}
+@keyframes nv-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+@keyframes nv-drift-back {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Brillo tenue que respira sobre el agua */
+.amb-glow > i {
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(ellipse 30% 60% at var(--gx, 50%) 70%, var(--glow), transparent 70%);
+  animation: nv-glow 9s ease-in-out infinite;
+}
+.amb-glow > i + i {
+  --gx: 78%;
+  animation-delay: -4.5s;
+}
+@keyframes nv-glow {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate3d(-6%, 0, 0);
+  }
+  50% {
+    opacity: 0.7;
+    transform: translate3d(6%, 0, 0);
+  }
+}
+
+/* Destellos puntuales sobre cristales y gotas existentes */
+.amb-glints > i {
+  width: var(--s, 2.4%);
+  aspect-ratio: 1;
+  left: var(--x);
+  top: var(--y);
+  translate: -50% -50%;
+  opacity: 0;
+  background:
+    radial-gradient(
+      circle,
+      rgba(255, 255, 255, 0.95) 0 8%,
+      rgba(255, 255, 255, 0.35) 18%,
+      transparent 42%
+    ),
+    linear-gradient(90deg, transparent 47%, rgba(255, 255, 255, 0.75) 50%, transparent 53%)
+      center/100% 9% no-repeat,
+    linear-gradient(0deg, transparent 47%, rgba(255, 255, 255, 0.75) 50%, transparent 53%) center/9%
+      100% no-repeat;
+  animation: nv-twinkle 4.2s ease-in-out infinite;
+  animation-delay: var(--d, 0s);
+}
+@keyframes nv-twinkle {
+  0%,
+  58%,
+  100% {
+    opacity: 0;
+    transform: scale(0.55) rotate(0);
+  }
+  72% {
+    opacity: 0.95;
+    transform: scale(1) rotate(20deg);
+  }
+}
+
+/* Ondas que nacen alrededor de los elementos flotantes */
+.amb-rings > i {
+  left: var(--x);
+  top: var(--y);
+  width: var(--w, 9%);
+  aspect-ratio: 3.4;
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.7);
+  opacity: 0;
+  animation: nv-ring 5s var(--nv-out) infinite;
+  animation-delay: var(--d, 0s);
+}
+@keyframes nv-ring {
+  0% {
+    opacity: 0;
+    transform: scale(0.62);
+  }
+  18% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+
+/* Video opcional: aparece solo cuando ya está reproduciendo */
+.nv-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.35s ease-out;
+}
+.nv-video.is-ready {
+  opacity: 1;
+}
+.nv-video.is-ready.is-seam {
+  opacity: 0;
+  transition: opacity 0.55s ease-in-out;
+}
+.has-video-ready .nv-amb {
+  display: none;
+}
+
+/* Control global para pausar el movimiento ambiental */
+.nv-motion {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+.nv-motion svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+.nv-motion .nv-play {
+  display: none;
+}
+.nv-motion[aria-pressed="true"] .nv-play {
+  display: block;
+}
+.nv-motion[aria-pressed="true"] .nv-pause {
+  display: none;
+}
+.nv-motion:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+.nv-no-motion .nv-motion {
+  display: none;
+}
+
+/* ───────── Portada ───────── */
+.nativa-cover {
+  isolation: isolate;
+  position: relative;
+  display: grid;
+  align-items: center;
+  overflow: hidden;
+  background: var(--nv-navy);
+  color: #fffaf0;
+  font: 400 16px/1.5 var(--nv-sans);
+}
+.nativa-cover .nv-stage {
+  grid-area: 1/1;
+  z-index: 0;
+}
+.nativa-cover .nv-story {
+  grid-area: 1/1;
+  z-index: 1;
+  margin-left: 7%;
+  width: 43%;
+  padding: 3vw 0;
+  box-sizing: border-box;
+}
+.nativa-cover .nv-logo {
+  display: block;
+  width: 24vw;
+  height: auto;
+  margin-bottom: 3.55vw;
+}
+.nativa-cover h1 {
+  font: bold 7.1vw/0.92 var(--nv-serif);
+  letter-spacing: -0.035em;
+  margin: 0 0 1.8vw -0.04em;
+  color: #fffaf0;
+}
+.nativa-cover h1 span,
+.nativa-cover h1 em {
+  display: block;
+  white-space: nowrap;
+}
+.nativa-cover h1 em {
+  font-weight: 400;
+  color: var(--nv-mint);
+}
+/* Si una fuente sustituta es más ancha, el script reduce --fit para que ninguna línea se salga */
+.nativa-cover h1 {
+  font-size: calc(7.1vw * var(--fit, 1));
+}
+.nativa-cover p {
+  margin: 0;
+  color: #f4fcff;
+  font-size: clamp(16px, 1.43vw, 32px);
+  line-height: 1.55;
+  max-width: 32vw;
+  text-wrap: balance;
+}
+.nativa-cover .nv-buttons {
+  margin-top: 2.45vw;
+  display: flex;
+  align-items: center;
+  gap: 1.05vw;
+}
+.nativa-cover .nv-buttons a {
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9vw;
+  padding: 0 1.62vw;
+  font-size: clamp(14px, 1.12vw, 26px);
+  height: max(44px, 3.8vw);
+  border: 1px solid #ebfffe8a;
+  color: #fff;
+  border-radius: 100px;
+  text-decoration: none;
+  font-weight: 600;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.nativa-cover .nv-buttons a:first-child {
+  color: #002f40;
+  background: #a4f4db;
+  border-color: transparent;
+}
+.nativa-cover .nv-buttons a svg {
+  width: 1.24em;
+  height: 1.24em;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.2s ease;
+}
+.nativa-cover .nv-buttons a:active {
+  transform: scale(0.97);
+}
+@media (hover: hover) and (pointer: fine) {
+  .nativa-cover .nv-buttons a:hover {
+    background: #ffffff25;
+    transform: translateY(-2px);
+  }
+  .nativa-cover .nv-buttons a:first-child:hover {
+    background: #f9fff9;
+    box-shadow: 0 10px 30px -12px #9cf1d9;
+  }
+  .nativa-cover .nv-buttons a:first-child:hover svg {
+    transform: translateX(3px);
+  }
+}
+.nativa-cover .nv-buttons a:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+.nativa-cover > .nv-motion {
+  position: absolute;
+  z-index: 2;
+  right: max(18px, 1.6vw);
+  bottom: max(18px, 1.6vw);
+  color: #e9fffb;
+  border-color: #e9fffb66;
+  background: #00235a59;
+  backdrop-filter: blur(6px);
+}
+.nativa-cover > .nv-motion:hover {
+  background: #00235aa6;
+}
+
+@media (min-width: 761px) and (max-width: 1040px) {
+  .nativa-cover .nv-buttons a:last-child {
+    background: #002455bb;
+  }
+  .nativa-cover p {
+    max-width: 36vw;
+  }
+  .nativa-cover .nv-story {
+    padding: 1vw 0;
+  }
+}
+@media (max-width: 760px) {
+  .nativa-cover {
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(140deg, #001c4e, #003771 64%, #008b99);
+  }
+  .nativa-cover .nv-story {
+    margin: 0;
+    width: 100%;
+    text-align: center;
+    padding: clamp(27px, 8vw, 44px) 4% 0;
+  }
+  .nativa-cover .nv-logo {
+    width: min(58vw, 265px);
+    margin: 0 auto 6vw;
+  }
+  .nativa-cover h1 {
+    font-size: calc(min(14.5vw, 90px) * var(--fit, 1));
+    margin: 0 0 4vw;
+  }
+  .nativa-cover p {
+    max-width: min(90%, 340px);
+    font-size: clamp(15px, 3.9vw, 19px);
+    margin: auto;
+  }
+  .nativa-cover .nv-buttons {
+    justify-content: center;
+    margin: 5vw auto 0;
+    gap: 10px;
+  }
+  .nativa-cover .nv-buttons a {
+    padding-inline: clamp(10px, 3.6vw, 23px);
+    gap: 7px;
+    font-size: clamp(13px, 3.58vw, 16px);
+  }
+  .nativa-cover .nv-stage {
+    flex: none;
+    align-self: flex-end;
+    width: 179%;
+    max-width: none;
+    margin-top: 5vw;
+    -webkit-mask-image: linear-gradient(transparent, #000 4%);
+    mask-image: linear-gradient(transparent, #000 4%);
+  }
+  .nativa-cover > .nv-motion {
+    right: 12px;
+    bottom: 12px;
+  }
+}
+
+/* Entrada única de la portada: logo, título, texto y botones */
+@media (prefers-reduced-motion: no-preference) {
+  .nativa-cover .nv-story > * {
+    animation: nv-rise 0.72s var(--nv-out) both;
+  }
+  .nativa-cover .nv-story > :nth-child(2) {
+    animation-delay: 0.08s;
+  }
+  .nativa-cover .nv-story > :nth-child(3) {
+    animation-delay: 0.16s;
+  }
+  .nativa-cover .nv-story > :nth-child(4) {
+    animation-delay: 0.24s;
+  }
+  @keyframes nv-rise {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 12px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+/* ───────── Carrusel cinematográfico ───────── */
+.nv-showcase {
+  position: relative;
+  background: var(--nv-paper);
+  color: var(--nv-ink);
+  font: 500 16px/1.4 var(--nv-sans);
+}
+.nv-viewport {
+  position: relative;
+  display: grid;
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.nv-viewport.is-dragging {
+  cursor: grabbing;
+}
+.nv-viewport:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 3px var(--nv-pine),
+    inset 0 0 0 5px #fff;
+}
+.nv-scene {
+  grid-area: 1/1;
+  margin: 0;
+  opacity: 0;
+  z-index: 0;
+  visibility: hidden;
+  aspect-ratio: 1672/941;
+  background: #dfeef4;
+}
+.nv-scene > img {
+  -webkit-user-drag: none;
+}
+.nv-scene.is-active {
+  opacity: 1;
+  z-index: 2;
+  visibility: visible;
+}
+.nv-scene.is-leaving {
+  opacity: 1;
+  z-index: 1;
+  visibility: visible;
+}
+.nv-scene.is-entering {
+  animation: nv-fade 0.35s var(--nv-inout) both;
+}
+@keyframes nv-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Llegada de una lámina: la escena entra desde el lado de la flecha y se asienta,
+   la cruza un destello y nacen ondas en la base del producto. Después queda quieta
+   y recién entonces arranca el movimiento ambiental. */
+.nv-scene > img {
+  transform-origin: 50% 82%;
+}
+.nv-scene.is-arriving > img,
+.nv-scene.is-arriving > .nv-video {
+  animation: nv-settle 0.78s var(--nv-out) both;
+}
+.nv-scene.is-leaving > img {
+  animation: nv-depart 0.35s var(--nv-inout) both;
+}
+@keyframes nv-settle {
+  0% {
+    transform: translate3d(calc(var(--dir, 1) * 2.2%), 0, 0) scale(1.045);
+  }
+  62% {
+    transform: translate3d(calc(var(--dir, 1) * -0.25%), 0, 0) scale(0.998);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes nv-depart {
+  to {
+    transform: translate3d(calc(var(--dir, 1) * -1.4%), 0, 0) scale(1.012);
+  }
+}
+.nv-arrive {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 3;
+}
+.nv-arrive > i {
+  position: absolute;
+  display: block;
+  opacity: 0;
+}
+.nv-arrive .flash {
+  inset: -10% -60%;
+  mix-blend-mode: screen;
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    rgba(255, 255, 255, 0) 44%,
+    rgba(255, 255, 255, 0.55) 49.5%,
+    rgba(255, 255, 255, 0) 55%,
+    transparent 60%
+  );
+}
+.nv-arrive .burst {
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  aspect-ratio: 3.6;
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.35);
+}
+.is-arriving .nv-arrive .flash {
+  animation: nv-flash 0.95s var(--nv-out) 0.12s both;
+}
+.is-arriving .nv-arrive .burst {
+  animation: nv-burst 1.15s var(--nv-out) 0.3s both;
+}
+.is-arriving .nv-arrive .burst + .burst {
+  animation-delay: 0.52s;
+}
+@keyframes nv-flash {
+  0% {
+    opacity: 0;
+    transform: translate3d(calc(var(--dir, 1) * -28%), 0, 0);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--dir, 1) * 28%), 0, 0);
+  }
+}
+@keyframes nv-burst {
+  0% {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  20% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+/* El ambiente espera a que la lámina se asiente */
+.is-live .nv-scene:is(.is-arriving, .is-intro) .nv-amb > i {
+  animation-play-state: paused !important;
+}
+.nv-scene .nv-amb {
+  transition: opacity 0.6s ease-out;
+}
+.nv-scene:is(.is-arriving, .is-intro) .nv-amb {
+  opacity: 0;
+  transition: none;
+}
+/* Clip de entrada opcional: se reproduce una vez al llegar */
+.nv-intro {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  z-index: 2;
+  transition: opacity 0.25s ease-out;
+}
+.nv-intro.is-playing {
+  opacity: 1;
+}
+
+.nv-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 1.2vw, 18px);
+  padding: 18px 5% 22px;
+  flex-wrap: wrap;
+}
+.nv-showcase .nv-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #075951;
+  background: #f3fbf6;
+  border: 1px solid #14736452;
+  cursor: pointer;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 44px;
+  font: 600 14px var(--nv-sans);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.15s ease;
+}
+.nv-showcase .nv-btn:active {
+  transform: scale(0.97);
+}
+.nv-showcase .nv-btn svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.nv-showcase .nv-move {
+  padding: 0;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .nv-showcase .nv-btn:hover {
+    color: #fff;
+    background: var(--nv-pine);
+    border-color: var(--nv-pine);
+  }
+}
+.nv-showcase .nv-btn:focus-visible,
+.nv-dots button:focus-visible {
+  outline: 3px solid var(--nv-pine);
+  outline-offset: 3px;
+}
+.nv-dots {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.nv-dots button {
+  position: relative;
+  width: 28px;
+  height: 44px;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+.nv-dots button::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 8px;
+  translate: -50% -50%;
+  background: #087266b3;
+  transition:
+    width 0.35s var(--nv-inout),
+    background-color 0.35s ease;
+}
+.nv-dots button[aria-current="true"]::before {
+  width: 22px;
+  background: var(--nv-pine);
+}
+.nv-current {
+  min-width: 4.2em;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.nv-sep {
+  width: 1px;
+  height: 26px;
+  background: #14736433;
+}
+.nv-showcase .nv-motion {
+  color: #075951;
+  border-color: #14736452;
+  background: #f3fbf6;
+}
+@media (hover: hover) and (pointer: fine) {
+  .nv-showcase .nv-motion:hover {
+    color: #fff;
+    background: var(--nv-pine);
+  }
+}
+.nv-zoom-btn {
+  display: none !important;
+}
+
+@media (max-width: 900px) {
+  .nv-zoom-btn {
+    display: inline-flex !important;
+  }
+}
+@media (max-width: 560px) {
+  .nv-controls {
+    gap: 6px 4px;
+    padding: 14px 3% 18px;
+  }
+  .nv-showcase .nv-move {
+    width: 44px;
+    height: 44px;
+  }
+  .nv-current {
+    display: none;
+  }
+  .nv-sep {
+    flex-basis: 100%;
+    height: 0;
+    background: none;
+  }
+  .nv-showcase .nv-btn {
+    padding: 0 14px;
+  }
+}
+
+/* Fichas y ampliación */
+.nv-sheet {
+  color: var(--nv-ink);
+  background: #fffef9;
+  border: 0;
+  border-radius: 24px;
+  padding: 0;
+  width: min(92vw, 440px);
+  box-shadow: 0 24px 70px #01283a40;
+}
+.nv-sheet::backdrop {
+  background: #01283ab8;
+  backdrop-filter: blur(4px);
+}
+.nv-sheet[open] {
+  animation: nv-pop 0.24s var(--nv-out);
+}
+.nv-sheet[open]::backdrop {
+  animation: nv-fade 0.24s var(--nv-out);
+}
+@keyframes nv-pop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.98);
+  }
+}
+.nv-sheet .nv-close {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid #0872663d;
+  background: #fff;
+  color: var(--nv-ink);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+.nv-sheet .nv-close:focus-visible {
+  outline: 3px solid var(--nv-pine);
+  outline-offset: 2px;
+}
+.nv-sheet-body {
+  padding: 30px 28px 26px;
+}
+.nv-sheet h2 {
+  font: 700 32px/1.1 var(--nv-serif);
+  margin: 0 48px 4px 0;
+  letter-spacing: -0.02em;
+}
+.nv-sheet .nv-brand {
+  margin: 0;
+  color: var(--nv-pine);
+  font-weight: 600;
+}
+.nv-sheet dl {
+  margin: 20px 0 0;
+}
+.nv-sheet dt {
+  border-top: 1px solid #0b615a27;
+  color: var(--nv-pine);
+  padding-top: 11px;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.nv-sheet dd {
+  margin: 3px 0 11px;
+  font-size: 17px;
+}
+.nv-zoom {
+  width: 100vw;
+  max-width: none;
+  height: 100svh;
+  max-height: none;
+  border-radius: 0;
+  background: #01131f;
+  color: #fff;
+}
+.nv-zoom .nv-pan {
+  height: 100%;
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  touch-action: pan-x pan-y pinch-zoom;
+  overscroll-behavior: contain;
+}
+.nv-zoom .nv-pan img {
+  display: block;
+  height: min(78svh, calc(100vw * 2.2 * 941 / 1672));
+  width: auto;
+  max-width: none;
+  margin: auto;
+}
+.nv-zoom .nv-close {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+}
+.nv-zoom .nv-hint {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 16px;
+  margin: 0;
+  text-align: center;
+  font-size: 13px;
+  color: #d9eef0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nv-scene.is-entering,
+  .nv-scene.is-arriving > img,
+  .nv-scene.is-arriving > .nv-video,
+  .nv-scene.is-leaving > img {
+    animation: none;
+  }
+  .nv-arrive,
+  .nv-intro {
+    display: none;
+  }
+  .nv-dots button::before,
+  .nv-showcase .nv-btn,
+  .nv-video,
+  .nativa-cover .nv-buttons a,
+  .nativa-cover .nv-buttons a svg {
+    transition: none;
+  }
+  .nv-sheet[open],
+  .nv-sheet[open]::backdrop {
+    animation: none;
+  }
+  .nv-amb {
+    display: none;
+  }
+}
+.nv-no-motion .nv-amb {
+  display: none;
+}
