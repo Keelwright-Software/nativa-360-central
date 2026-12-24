@@ -4,11 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Tienda · Nativa 360</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://api.fontshare.com" />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&display=swap"
+      href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@700,800&f[]=switzer@400,500,600&display=swap"
     />
     <link rel="stylesheet" href="styles.css" />
   </head>
@@ -62,7 +61,7 @@
           <a class="action" href="#/ingresar" data-account-link
             ><span data-account-label>Ingresar</span></a
           >
-          <a class="action" href="#/carrito">
+          <a class="action action--cart" href="#/carrito">
             <svg class="ic" aria-hidden="true"><use href="#i-cart" /></svg>
             <span class="action__label">Carrito</span>
             <span class="count" data-cart-count aria-live="polite">0</span>
@@ -75,10 +74,7 @@
 
     <footer class="foot">
       <div class="wrap foot__row">
-        <p>
-          <strong>Nativa 360</strong> · 50 m este de la Municipalidad de Pérez Zeledón · Tel.
-          2771-1234
-        </p>
+        <p><strong>Nativa 360</strong> · San Isidro de El General, Pérez Zeledón</p>
         <nav class="foot__links" aria-label="Más enlaces">
           <a href="../../../landing/docs/prototype/index.html">Volver al sitio principal</a
           ><a href="#/creditos">Créditos de las fotos</a>
